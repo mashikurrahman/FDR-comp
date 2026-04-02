@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDR Comparison | Top Bank Rates in Bangladesh</title>
+    <meta name="description" content="Compare the best Fixed Deposit Receipt (FDR) interest rates from all major banks in Bangladesh. Instantly calculate your maturity amount and choose the best investment for your future.">
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="main-header">
+        <nav class="container">
+            <div class="logo">
+                <i data-lucide="trending-up"></i>
+                <span>FDR Compare<span>.bd</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="active">Compare</a>
+                <a href="#">Guide</a>
+                <button class="btn-primary-outline">Get Notified</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <h1>Find the Best <span>FDR Rates</span> in Bangladesh</h1>
+                    <p>Compare latest interest rates from 50+ banks and calculate your maturity amount instantly. Make smarter investment decisions today.</p>
+                </div>
+                
+                <div class="calculator-card">
+                    <div class="calc-grid">
+                        <div class="input-group">
+                            <label for="fdr-amount">Investment Amount (BDT)</label>
+                            <div class="input-with-icon">
+                                <span class="currency-tag">৳</span>
+                                <input type="number" id="fdr-amount" placeholder="e.g. 5,00,000" value="100000">
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Tenure (Years)</label>
+                            <div class="tenure-toggle" id="tenure-selector">
+                                <button class="tenure-btn active" data-years="1">1 Year</button>
+                                <button class="tenure-btn" data-years="3">3 Years</button>
+                                <button class="tenure-btn" data-years="5">5 Years</button>
+                                <button class="tenure-btn" data-years="10">10 Years</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Tax Status</label>
+                            <div class="tax-toggle">
+                                <label class="radio-label">
+                                    <input type="radio" name="tax-status" value="10" checked>
+                                    <span>ETIN (10%)</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="tax-status" value="15">
+                                    <span>No ETIN (15%)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="input-group senior-toggle-group">
+                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" id="is-senior" style="width: 18px; height: 18px; accent-color: var(--primary);">
+                                <span style="font-weight: 500; font-size: 0.95rem;">Are you a Senior Citizen? (60+)</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="calculate-btn" class="btn-submit">
+                        Compare All Banks <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section container" id="results-area">
+            <div class="section-header">
+                <div class="header-info">
+                    <h2>Comparison Results</h2>
+                    <p id="showing-for-text">Showing rates for ৳1,00,000 for 1 Year</p>
+                </div>
+                <div class="filters">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="bank-search" placeholder="Search bank name...">
+                    </div>
+                    <select id="type-filter">
+                        <option value="all">All Bank Types</option>
+                        <option value="private">Private Commercial</option>
+                        <option value="islamic">Islamic Banks</option>
+                        <option value="state">State Owned</option>
+                        <option value="foreign">Foreign Banks</option>
+                    </select>
+                    <select id="sort-by">
+                        <option value="profit-desc">Highest Profit</option>
+                        <option value="rate-desc">Highest Rate</option>
+                        <option value="name-asc">Bank Name (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bank-grid" id="bank-list">
+                <!-- Data will be injected here via JS -->
+                 <div class="loading-skeleton">Calculating best offers...</div>
+            </div>
+        </section>
+
+        <section class="guide-section container" id="fdr-guide">
+            <div class="section-center-header">
+                <h2>The Smart FDR Guide</h2>
+                <p>Everything you need to know about investing in Bangladesh</p>
+            </div>
+            <div class="guide-grid">
+                <div class="guide-card">
+                    <div class="guide-icon"><i data-lucide="book-open"></i></div>
+                    <h3>Start Small</h3>
+                    <p>Most banks allow you to start with as little as ৳10,000. It's a great low-risk way to begin your investment journey.</p>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-icon"><i data-lucide="percent"></i></div>
+                    <h3>Profit Options</h3>
+                    <p>Choose between receiving profit monthly, quarterly, or at maturity. Use monthly for income and maturity for growth.</p>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-icon"><i data-lucide="shield"></i></div>
+                    <h3>Capital Safety</h3>
+                    <p>State-owned banks offer the highest security, while private banks often offer better rates. Balance your portfolio accordingly.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="faq-section container">
+            <div class="section-center-header">
+                <h2>Frequently Asked Questions</h2>
+                <p>Everything you need to know about FDR in Bangladesh</p>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h4>What is an FDR?</h4>
+                    <p>A Fixed Deposit Receipt (FDR) is a financial instrument provided by banks which provides investors a higher rate of interest than a regular savings account, until a given maturity date.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>Is the 10% tax fixed?</h4>
+                    <p>Financial laws in Bangladesh mandate 10% tax on profit for ETIN holders and 15% for those without an ETIN. This is deducted at source by the bank.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>Can I withdraw money early?</h4>
+                    <p>Yes, but banks usually charge a 'premature encashment' penalty, often reducing the interest to the standard savings rate of that period.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>Are these rates accurate?</h4>
+                    <p>Rates change frequently based on central bank policies. While we update daily, always verify with the bank before investing.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <button id="scroll-top" class="scroll-top-btn" aria-label="Scroll to top">
+        <i data-lucide="chevron-up"></i>
+    </button>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i data-lucide="trending-up"></i>
+                    <span>FDR Compare<span>.bd</span></span>
+                </div>
+                <p>Empowering Bangladeshi investors with transparent data. Rates are collected from bank websites and are subject to change.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <a href="#">About Us</a>
+                <a href="#">Contact</a>
+                <a href="#">Disclaimer</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+        </div>
+        <div class="container copyright">
+            <p>&copy; 2026 FDR Compare BD. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="scheme-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal" class="close-btn">&times;</button>
+            <div id="modal-body">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
