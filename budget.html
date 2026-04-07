@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National Budget Analytics 2026 | Finance BD</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="data.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        .budget-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 6rem 0;
+            color: white;
+            text-align: center;
+        }
+
+        .analytics-container {
+            max-width: 1200px;
+            margin: -4rem auto 4rem;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .analytics-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .chart-section {
+            margin-bottom: 3rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .chart-title h3 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-title p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* 5-Year Growth Bar Chart */
+        .growth-chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 300px;
+            padding: 2rem 1rem;
+            border-bottom: 2px solid var(--border);
+            gap: 15px;
+        }
+
+        .growth-bar-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .growth-bar {
+            width: 100%;
+            background: linear-gradient(to top, var(--primary), #6366f1);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .growth-bar:hover {
+            transform: scaleY(1.05);
+            filter: brightness(1.1);
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--secondary);
+            white-space: nowrap;
+        }
+
+        .bar-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Sector Distribution Layout */
+        .distribution-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .pie-chart-container {
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .pie-center-info {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .pie-center-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .pie-center-value { font-size: 1.25rem; font-weight: 800; color: var(--secondary); }
+
+        .chart-tooltip {
+            position: absolute;
+            z-index: 10000;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            pointer-events: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: none;
+        }
+
+        .sector-item {
+            display: grid;
+            grid-template-columns: 12px 1fr 45px;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .sector-item:hover {
+            background: #f8fafc;
+        }
+
+        .sector-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .sector-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sector-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .sector-percentage {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-align: right;
+        }
+
+        .sector-progress {
+            grid-column: 2;
+            height: 6px;
+            background: #f1f5f9;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        /* Quick Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+        .stat-value { font-size: 1.75rem; color: var(--secondary); font-weight: 800; font-family: 'Outfit'; }
+        .stat-delta { font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 0.25rem; }
+        .stat-delta.pos { color: #10b981; }
+        .stat-delta.neg { color: #ef4444; }
+
+        /* Revenue Chart Style */
+        .revenue-stacked-wrapper {
+            height: 40px;
+            display: flex;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 2rem 0;
+            background: #f1f5f9;
+        }
+
+        .revenue-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            transition: width 0.4s ease;
+        }
+
+        .revenue-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .rev-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+        .rev-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        /* Per Capita Grid */
+        .citizen-perspective-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .per-capita-card {
+            background: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .per-capita-icon {
+            width: 40px; height: 40px;
+            background: white;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 0.75rem;
+            color: var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .per-capita-amount { font-size: 1.5rem; font-weight: 800; color: var(--secondary); margin: 0.25rem 0; }
+        .per-capita-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+
+        @media (max-width: 768px) {
+            .distribution-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .growth-chart-container { height: 200px; padding: 1rem 0.5rem; }
+            .bar-value { display: none; }
+            .growth-bar-wrapper { gap: 0.5rem; }
+            .bar-label { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body class="lang-en">
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo">
+                <i data-lucide="trending-up"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <section class="budget-hero">
+        <div class="container">
+            <h1 style="font-size: 3.5rem; margin-bottom: 1rem;" data-t="budget_title">National Budget <span>Analytics</span></h1>
+            <p style="font-size: 1.25rem; opacity: 0.8;" data-t="budget_subtitle">Historical trends and sector allocations of Bangladesh's national budget.</p>
+        </div>
+    </section>
+
+    <main class="analytics-container">
+        <div id="budget-stats" class="stats-grid">
+            <!-- Stats populated by JS -->
+        </div>
+
+        <!-- Citizen's Perspective Section -->
+        <div class="analytics-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <h3 data-t="citizen_title">The Citizen Perspective</h3>
+                    <p data-t="citizen_subtitle">Making the massive numbers relatable to every person.</p>
+                </div>
+            </div>
+            <div class="citizen-perspective-grid" id="citizen-stats">
+                <!-- Data populated by JS -->
+            </div>
+        </div>
+
+        <!-- Revenue Sources Section -->
+        <div class="analytics-card chart-section">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <h3 data-t="revenue_title">The Revenue Engine</h3>
+                    <p data-t="revenue_subtitle">Where every ৳1 of the national budget comes from.</p>
+                </div>
+            </div>
+            <div class="revenue-stacked-wrapper" id="revenue-chart">
+                <!-- Stacked bar segments -->
+            </div>
+            <div class="revenue-legend" id="revenue-legend">
+                <!-- Legend items populated by JS -->
+            </div>
+        </div>
+
+        <!-- Historic Growth Section -->
+        <div class="analytics-card chart-section">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <h3>Historic Budget Size</h3>
+                    <p>Comparison of total proposed budget across the last 6 fiscal years (Tk Crore).</p>
+                </div>
+            </div>
+            <div class="growth-chart-container" id="budget-growth-chart">
+                <!-- Bars populated by JS -->
+            </div>
+        </div>
+
+        <!-- Sector Distribution Section -->
+        <div class="analytics-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <h3>FY 2025-26 Allocations</h3>
+                    <p>Estimated distribution of the national budget by key development and operating sectors.</p>
+                </div>
+            </div>
+            <div class="distribution-grid">
+                <div class="pie-chart-container" id="sector-pie">
+                    <!-- SVG Pie Chart -->
+                </div>
+                <div class="sector-list" id="sector-list">
+                    <!-- Legend and progress bars -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div style="text-align: center; margin-top: 3rem;">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Data sourced from Ministry of Finance (mof.gov.bd) and national budget speeches.</p>
+            <a href="tax.html" class="btn-primary-outline" style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; padding: 12px 24px; border-radius: 99px;">
+                Calculate Your Tax Share <i data-lucide="arrow-right"></i>
+            </a>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                     <i data-lucide="trending-up"></i>
+                    <span>Finance <span>BD</span></span>
+                </div>
+                <p>Advanced financial analytics compliant with NBR regulations. 2026 Live Beta Engine.</p>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">FDR Rates</a>
+                <a href="cards.html">Bank Cards</a>
+                <a href="emi.html">EMI Tool</a>
+                <a href="tax.html">Tax Calculator</a>
+                <a href="budget.html">Budget Analytics</a>
+            </div>
+        </div>
+        <div class="container copyright">
+            <p>&copy; 2026 Finance BD. All data accurate as of latest gazette.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="budget.js"></script>
+</body>
+</html>
+

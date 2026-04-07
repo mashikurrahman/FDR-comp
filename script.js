@@ -241,6 +241,8 @@ let currentIsSenior = false;
 let currentSort = 'profit-desc';
 let searchQuery = '';
 let selectedType = 'all';
+let favList = JSON.parse(localStorage.getItem('financebd_favs')) || [];
+let compareQueue = [];
 
 // Elements
 const amountInput = document.getElementById('fdr-amount');
@@ -260,6 +262,7 @@ const seniorCheckbox = document.getElementById('is-senior');
 // Initialize
 function init() {
     setupEventListeners();
+    initAdvancedFeatures();
     updateComparison();
 }
 
@@ -440,6 +443,14 @@ function renderResults(results) {
         const formattedTax = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(bank.taxDeduction);
 
         card.innerHTML = `
+            <div class="card-actions">
+                <button class="action-btn compare-btn ${compareQueue.includes(bank.id) ? 'active' : ''}" data-id="${bank.id}" title="Add to Compare">
+                    <i data-lucide="git-compare"></i>
+                </button>
+                <button class="action-btn fav-btn ${favList.includes(bank.id) ? 'active' : ''}" data-id="${bank.id}" title="Save to Favorites">
+                    <i data-lucide="heart"></i>
+                </button>
+            </div>
             <div class="bank-header">
                 <div class="bank-info">
                     <h3>${bank.name}</h3>
@@ -477,6 +488,14 @@ function renderResults(results) {
         // Attach listener to individual button
         card.querySelector('.explore-btn').addEventListener('click', () => {
             showSchemeDetails(bank.id);
+        });
+
+        card.querySelector('.fav-btn').addEventListener('click', (e) => {
+            toggleFavorite(bank.id, e.currentTarget);
+        });
+        
+        card.querySelector('.compare-btn').addEventListener('click', (e) => {
+            toggleCompare(bank.id, e.currentTarget);
         });
 
         bankListContainer.appendChild(card);
@@ -544,6 +563,111 @@ function showSchemeDetails(bankId) {
     if (window.lucide) {
         window.lucide.createIcons();
     }
+}
+
+// ------ ADVANCED FEATURES (Favorites & Compare) ------ //
+function initAdvancedFeatures() {
+    const tray = document.createElement('div');
+    tray.id = 'compare-tray';
+    tray.className = 'compare-tray';
+    tray.innerHTML = `
+        <div class="compare-tray-items" id="compare-items-container"></div>
+        <button class="btn-primary-outline" id="compare-action-btn" style="padding: 6px 15px; border-radius: 20px; font-size: 0.8rem; border-color: white; color: white;">Compare Options</button>
+    `;
+    document.body.appendChild(tray);
+
+    document.getElementById('compare-action-btn').addEventListener('click', openCompareModal);
+    updateCompareTray();
+}
+
+function toggleFavorite(id, btnElement) {
+    if(favList.includes(id)) {
+        favList = favList.filter(f => f !== id);
+        btnElement.classList.remove('active');
+    } else {
+        favList.push(id);
+        btnElement.classList.add('active');
+    }
+    localStorage.setItem('financebd_favs', JSON.stringify(favList));
+}
+
+function toggleCompare(id, btnElement) {
+    if(compareQueue.includes(id)) {
+        compareQueue = compareQueue.filter(c => c !== id);
+        if(btnElement) btnElement.classList.remove('active');
+    } else {
+        if(compareQueue.length >= 3) {
+            alert('You can only compare up to 3 banks at a time.');
+            return;
+        }
+        compareQueue.push(id);
+        if(btnElement) btnElement.classList.add('active');
+    }
+    updateCompareTray();
+}
+
+function updateCompareTray() {
+    const tray = document.getElementById('compare-tray');
+    const container = document.getElementById('compare-items-container');
+    if(!tray || !container) return;
+
+    if(compareQueue.length === 0) {
+        tray.classList.remove('visible');
+    } else {
+        tray.classList.add('visible');
+        container.innerHTML = '';
+        compareQueue.forEach(id => {
+            const b = banksData.find(x => x.id === id);
+            if(b) {
+                container.innerHTML += `
+                    <div class="compare-item-chip">
+                        ${b.name.substring(0, 10)}... 
+                        <button onclick="toggleCompare('${id}')" style="margin-left: 5px;"><i data-lucide="x" style="width: 14px; height: 14px; vertical-align: middle;"></i></button>
+                    </div>
+                `;
+            }
+        });
+        if(window.lucide) window.lucide.createIcons();
+    }
+}
+
+function openCompareModal() {
+    if(compareQueue.length < 2) {
+        alert('Select at least 2 banks to compare (Max 3).');
+        return;
+    }
+
+    const html = `<div class="compare-matrix-grid">
+        <div class="matrix-col matrix-sidebar">
+            <div class="matrix-cell header">Feature</div>
+            <div class="matrix-cell">Interest Rate</div>
+            <div class="matrix-cell">Min. Amount</div>
+            <div class="matrix-cell">Bank Category</div>
+            <div class="matrix-cell">Rating</div>
+        </div>
+        ${compareQueue.map(id => {
+            const b = banksData.find(x => x.id === id);
+            return `
+            <div class="matrix-col">
+                <div class="matrix-cell header" style="line-height: 1.2; padding: 10px;">${b.name}</div>
+                <div class="matrix-cell" style="color: var(--primary); font-weight: bold; font-size: 1.1rem;">${b.rate.toFixed(1)}%</div>
+                <div class="matrix-cell">৳${new Intl.NumberFormat('en-IN').format(b.minAmount)}</div>
+                <div class="matrix-cell"><span class="bank-tag" style="background-color: var(--${b.type})20; color: var(--${b.type}); margin: 0 auto;">${b.type}</span></div>
+                <div class="matrix-cell">${b.rating}</div>
+            </div>`;
+        }).join('')}
+    </div>`;
+
+    modalBody.innerHTML = `
+        <div class="modal-header">
+            <h2 style="margin-bottom: 0;">Compare Head-to-Head</h2>
+        </div>
+        <div style="padding: 20px;">${html}</div>
+        <div class="modal-footer" style="margin-top: 10px;">
+            <button class="btn-primary-outline btn-full" onclick="document.getElementById('scheme-modal').classList.remove('active')">Close Detail window</button>
+        </div>
+    `;
+    schemeModal.classList.add('active');
 }
 
 // Start the app

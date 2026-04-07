@@ -3,212 +3,315 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FDR Comparison | Top Bank Rates in Bangladesh</title>
-    <meta name="description" content="Compare the best Fixed Deposit Receipt (FDR) interest rates from all major banks in Bangladesh. Instantly calculate your maturity amount and choose the best investment for your future.">
+    <title>Finance BD | Live Fixed Deposit Rates 2026</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
     
-    <!-- Google Fonts: Inter & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Lucide Icons -->
+    <script src="data.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    
     <link rel="stylesheet" href="style.css">
+    
+    <style>
+        .best-badge {
+            background: #fdf2f2; color: #ef4444; padding: 4px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; display: inline-block; border: 1px solid #fee2e2;
+        }
+        .rate-card {
+            background: white; border: 1px solid #eee; border-radius: 20px; padding: 25px; transition: all 0.3s; position: relative;
+        }
+        .rate-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.05); border-color: var(--primary); }
+    </style>
 </head>
-<body>
+<body class="lang-en">
     <header class="main-header">
         <nav class="container">
-            <div class="logo">
-                <i data-lucide="trending-up"></i>
-                <span>FDR Compare<span>.bd</span></span>
-            </div>
-            <div class="nav-links">
-                <a href="#" class="active">Compare</a>
-                <a href="#">Guide</a>
-                <button class="btn-primary-outline">Get Notified</button>
-            </div>
+            <a href="index.html" class="logo" style="text-decoration: none;">
+                <i data-lucide="trending-up" style="color: var(--primary)"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+
+            <div class="nav-links"></div>
         </nav>
     </header>
 
     <main>
         <section class="hero-section">
             <div class="container hero-content">
-                <div class="hero-text">
-                    <h1>Find the Best <span>FDR Rates</span> in Bangladesh</h1>
-                    <p>Compare latest interest rates from 50+ banks and calculate your maturity amount instantly. Make smarter investment decisions today.</p>
+                <div class="hero-text" style="text-align: center; width: 100%; max-width: 800px; margin: 0 auto 3rem;">
+                    <h1 data-t="hero_title" style="margin-bottom: 1.5rem;">Find the Best <span>FDR Rates</span></h1>
+                    <p data-t="hero_subtitle" style="font-size: 1.2rem; opacity: 0.8; line-height: 1.8;">Compare current interest rates across 50+ Bangladesh banks and calculate your exact maturity earnings instantly.</p>
                 </div>
                 
-                <div class="calculator-card">
+                <div class="calculator-card neon-glow">
                     <div class="calc-grid">
+                        <!-- Amount -->
                         <div class="input-group">
-                            <label for="fdr-amount">Investment Amount (BDT)</label>
-                            <div class="input-with-icon">
-                                <span class="currency-tag">৳</span>
-                                <input type="number" id="fdr-amount" placeholder="e.g. 5,00,000" value="100000">
+                            <label data-t="monthly_income" style="font-weight: 600; margin-bottom: 0.75rem; display: block;">Investment Amount (BDT)</label>
+                            <div class="input-with-icon" style="position: relative;">
+                                <span class="currency-tag" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted);">৳</span>
+                                <input type="number" id="fdr-amount" value="100000" style="width: 100%; padding: 15px 15px 15px 40px; border-radius: 14px; border: 1.5px solid var(--border); font-size: 1.1rem; font-weight: 700; font-family: 'Outfit';">
                             </div>
                         </div>
                         
+                        <!-- Tenure -->
                         <div class="input-group">
-                            <label>Tenure (Years)</label>
-                            <div class="tenure-toggle" id="tenure-selector">
-                                <button class="tenure-btn active" data-years="1">1 Year</button>
-                                <button class="tenure-btn" data-years="3">3 Years</button>
-                                <button class="tenure-btn" data-years="5">5 Years</button>
-                                <button class="tenure-btn" data-years="10">10 Years</button>
+                            <label data-t="tenure_years" style="font-weight: 600; margin-bottom: 0.75rem; display: block;">Tenure (Years)</label>
+                            <div class="tenure-toggle" id="tenure-selector" style="display: flex; background: #f8fafc; padding: 5px; border-radius: 14px; border: 1px solid #f1f5f9;">
+                                <button class="tenure-btn active" data-years="1" style="flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.3s;">1 Year</button>
+                                <button class="tenure-btn" data-years="3" style="flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.3s;">3 Years</button>
+                                <button class="tenure-btn" data-years="5" style="flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.3s;">5 Years</button>
+                                <button class="tenure-btn" data-years="10" style="flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.3s;">10 Years</button>
                             </div>
                         </div>
 
+                        <!-- Tax -->
                         <div class="input-group">
-                            <label>Tax Status</label>
-                            <div class="tax-toggle">
-                                <label class="radio-label">
-                                    <input type="radio" name="tax-status" value="10" checked>
-                                    <span>ETIN (10%)</span>
+                            <label style="font-weight: 600; margin-bottom: 0.75rem; display: block;">Tax Status</label>
+                            <div class="tax-options" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 500; cursor: pointer;">
+                                    <input type="radio" name="tax-status" value="10" checked style="width: 16px; height: 16px; accent-color: var(--primary);">
+                                    ETIN (10%)
                                 </label>
-                                <label class="radio-label">
-                                    <input type="radio" name="tax-status" value="15">
-                                    <span>No ETIN (15%)</span>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 500; cursor: pointer;">
+                                    <input type="radio" name="tax-status" value="15" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                                    No ETIN (15%)
                                 </label>
                             </div>
-                        </div>
-
-                        <div class="input-group senior-toggle-group">
-                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
-                                <input type="checkbox" id="is-senior" style="width: 18px; height: 18px; accent-color: var(--primary);">
-                                <span style="font-weight: 500; font-size: 0.95rem;">Are you a Senior Citizen? (60+)</span>
-                            </label>
                         </div>
                     </div>
+
+                    <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 1.5rem; border-top: 1px solid #f1f5f9; padding-top: 1.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-size: 0.95rem; font-weight: 500;">
+                            <input type="checkbox" id="is-senior" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                            Are you a Senior Citizen? (60+)
+                        </label>
+                        <button onclick="window.print()" class="btn-primary-outline print-btn" style="padding: 10px 20px; font-size: 0.85rem; border-radius: 12px; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="download" style="width: 16px;"></i> Generate Report
+                        </button>
+                    </div>
                     
-                    <button id="calculate-btn" class="btn-submit">
-                        Compare All Banks <i data-lucide="arrow-right"></i>
+                    <button id="calculate-btn" class="btn-submit" onclick="calculateFDR()" style="width: 100%; margin-top: 2rem; padding: 18px; border-radius: 16px; background: #2563eb; color: white; border: none; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.75rem; transition: 0.3s;">
+                        <span data-t="calculate">Compare All Banks</span> <i data-lucide="arrow-right"></i>
                     </button>
                 </div>
             </div>
         </section>
 
+        <!-- Discovery Filter Bar -->
+        <div class="container" style="margin-top: 4rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+                <div class="filter-bar" style="display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 5px;">
+                    <button class="filter-chip active" data-filter="All">All Banks</button>
+                    <button class="filter-chip" data-filter="Islamic">Islamic Banking</button>
+                    <button class="filter-chip" data-filter="High Yield">High Yield</button>
+                    <button class="filter-chip" data-filter="Govt-Back">Government Backed</button>
+                </div>
+                <div class="sort-box" style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Sort By:</span>
+                    <select id="sort-selector" onchange="calculateFDR()" style="border: 1.5px solid var(--border); padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; background: white; cursor: pointer;">
+                        <option value="rate-desc">Highest Profit</option>
+                        <option value="rate-asc">Lowest Profit</option>
+                        <option value="min-asc">Lowest Min Amount</option>
+                        <option value="name-asc">Bank Name A-Z</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Styles -->
+        <style>
+            .filter-chip { padding: 10px 24px; border-radius: 99px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.3s; white-space: nowrap; }
+            .filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2); }
+            
+            .tenure-btn.active { background: white !important; box-shadow: 0 4px 12px rgba(0,0,0,0.05); color: var(--primary); }
+            body.dark-mode .tenure-toggle, body.dark-mode .filter-chip { background: #0f172a; border-color: #1e293b; }
+            body.dark-mode .tenure-btn.active { background: #1e293b !important; color: #818cf8; }
+            body.dark-mode #sort-selector { background: #0f172a; color: white; border-color: #1e293b; }
+            
+            @media (max-width: 900px) { .calc-grid { grid-template-columns: 1fr !important; } .filter-bar { width: 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; } .sort-box, .sort-box select { width: 100%; } .print-btn { width: 100%; justify-content: center; } }
+            @media print { .main-header, .filter-bar, .sort-box, .btn-submit, .btn-primary-outline, .mobile-menu-toggle { display: none !important; } }
+        </style>
+
         <section class="results-section container" id="results-area">
-            <div class="section-header">
-                <div class="header-info">
-                    <h2>Comparison Results</h2>
-                    <p id="showing-for-text">Showing rates for ৳1,00,000 for 1 Year</p>
-                </div>
-                <div class="filters">
-                    <div class="search-box">
-                        <i data-lucide="search"></i>
-                        <input type="text" id="bank-search" placeholder="Search bank name...">
-                    </div>
-                    <select id="type-filter">
-                        <option value="all">All Bank Types</option>
-                        <option value="private">Private Commercial</option>
-                        <option value="islamic">Islamic Banks</option>
-                        <option value="state">State Owned</option>
-                        <option value="foreign">Foreign Banks</option>
-                    </select>
-                    <select id="sort-by">
-                        <option value="profit-desc">Highest Profit</option>
-                        <option value="rate-desc">Highest Rate</option>
-                        <option value="name-asc">Bank Name (A-Z)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="bank-grid" id="bank-list">
-                <!-- Data will be injected here via JS -->
-                 <div class="loading-skeleton">Calculating best offers...</div>
-            </div>
-        </section>
-
-        <section class="guide-section container" id="fdr-guide">
-            <div class="section-center-header">
-                <h2>The Smart FDR Guide</h2>
-                <p>Everything you need to know about investing in Bangladesh</p>
-            </div>
-            <div class="guide-grid">
-                <div class="guide-card">
-                    <div class="guide-icon"><i data-lucide="book-open"></i></div>
-                    <h3>Start Small</h3>
-                    <p>Most banks allow you to start with as little as ৳10,000. It's a great low-risk way to begin your investment journey.</p>
-                </div>
-                <div class="guide-card">
-                    <div class="guide-icon"><i data-lucide="percent"></i></div>
-                    <h3>Profit Options</h3>
-                    <p>Choose between receiving profit monthly, quarterly, or at maturity. Use monthly for income and maturity for growth.</p>
-                </div>
-                <div class="guide-card">
-                    <div class="guide-icon"><i data-lucide="shield"></i></div>
-                    <h3>Capital Safety</h3>
-                    <p>State-owned banks offer the highest security, while private banks often offer better rates. Balance your portfolio accordingly.</p>
-                </div>
-            </div>
-        </section>
-        
-        <section class="faq-section container">
-            <div class="section-center-header">
-                <h2>Frequently Asked Questions</h2>
-                <p>Everything you need to know about FDR in Bangladesh</p>
-            </div>
-            <div class="faq-grid">
-                <div class="faq-item">
-                    <h4>What is an FDR?</h4>
-                    <p>A Fixed Deposit Receipt (FDR) is a financial instrument provided by banks which provides investors a higher rate of interest than a regular savings account, until a given maturity date.</p>
-                </div>
-                <div class="faq-item">
-                    <h4>Is the 10% tax fixed?</h4>
-                    <p>Financial laws in Bangladesh mandate 10% tax on profit for ETIN holders and 15% for those without an ETIN. This is deducted at source by the bank.</p>
-                </div>
-                <div class="faq-item">
-                    <h4>Can I withdraw money early?</h4>
-                    <p>Yes, but banks usually charge a 'premature encashment' penalty, often reducing the interest to the standard savings rate of that period.</p>
-                </div>
-                <div class="faq-item">
-                    <h4>Are these rates accurate?</h4>
-                    <p>Rates change frequently based on central bank policies. While we update daily, always verify with the bank before investing.</p>
-                </div>
+            <div id="fdr-list" class="bank-grid" style="margin-top: 3rem;">
+                <!-- Populate via JS -->
             </div>
         </section>
     </main>
-
-    <button id="scroll-top" class="scroll-top-btn" aria-label="Scroll to top">
-        <i data-lucide="chevron-up"></i>
-    </button>
 
     <footer class="main-footer">
         <div class="container footer-grid">
             <div class="footer-brand">
                 <div class="logo">
-                    <i data-lucide="trending-up"></i>
-                    <span>FDR Compare<span>.bd</span></span>
+                     <i data-lucide="trending-up"></i>
+                    <span>Finance <span>BD</span></span>
                 </div>
-                <p>Empowering Bangladeshi investors with transparent data. Rates are collected from bank websites and are subject to change.</p>
+                <p>Data-driven financial tools for Bangladeshi users. Rates and limits are estimates based on standard bank policies.</p>
             </div>
             <div class="footer-links">
-                <h4>Quick Links</h4>
-                <a href="#">About Us</a>
-                <a href="#">Contact</a>
-                <a href="#">Disclaimer</a>
-                <a href="#">Privacy Policy</a>
+                <a href="index.html">FDR Comparison</a>
+                <a href="cards.html">Card Eligibility</a>
+                <a href="emi.html">EMI Tool</a>
+                <a href="personal-loan.html">Personal Loan</a>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <a href="terms.html">Terms of Use</a>
+                <a href="disclaimer.html">Disclaimer</a>
             </div>
         </div>
         <div class="container copyright">
-            <p>&copy; 2026 FDR Compare BD. All rights reserved.</p>
+            <p>&copy; 2026 Finance BD.</p>
         </div>
-    </footer>
-
-    <div id="scheme-modal" class="modal-overlay">
-        <div class="modal-content">
-            <button id="close-modal" class="close-btn">&times;</button>
-            <div id="modal-body">
-                <!-- Content injected via JS -->
-            </div>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
+    <script src="theme.js"></script>
+    <script src="lead-modal.js"></script>
     <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
+        let currentLang = localStorage.getItem('siteLang') || 'en';
+        let selectedYears = 1;
+        let currentFilter = 'All';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage(currentLang);
+            initCalculator();
+            lucide.createIcons();
+        });
+
+        function initCalculator() {
+            // Tenure Toggle Logic
+            const tenureBtns = document.querySelectorAll('.tenure-btn');
+            tenureBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tenureBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedYears = parseInt(btn.getAttribute('data-years'));
+                    calculateFDR();
+                });
+            });
+
+            // Filter Chip Logic
+            const filterChips = document.querySelectorAll('.filter-chip');
+            filterChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    filterChips.forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    currentFilter = chip.getAttribute('data-filter');
+                    calculateFDR();
+                });
+            });
+
+            // Re-calculate on input changes
+            document.getElementById('fdr-amount').addEventListener('input', calculateFDR);
+            document.querySelectorAll('input[name="tax-status"]').forEach(r => r.addEventListener('change', calculateFDR));
+            document.getElementById('is-senior').addEventListener('change', calculateFDR);
+
+            calculateFDR();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('siteLang', lang);
+            
+            document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`lang-${lang}`).classList.add('active');
+            
+            if (lang === 'bn') document.body.classList.add('lang-bn');
+            else document.body.classList.remove('lang-bn');
+
+            const dict = FDR_DATA.translations[lang];
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                if (dict[key]) el.textContent = dict[key];
+            });
+            
+            calculateFDR();
+        }
+
+        function calculateFDR() {
+            const amount = parseFloat(document.getElementById('fdr-amount').value) || 0;
+            const years = selectedYears;
+            const isSenior = document.getElementById('is-senior').checked;
+            const taxRate = parseFloat(document.querySelector('input[name="tax-status"]:checked').value) / 100;
+            const sortMode = document.getElementById('sort-selector').value;
+
+            // 1. Filter
+            let banks = [...FDR_DATA.fdrRates];
+            if (currentFilter !== 'All') {
+                if (currentFilter === 'High Yield') {
+                    banks = banks.filter(b => b.rate >= 9.6);
+                } else {
+                    banks = banks.filter(b => b.type === currentFilter);
+                }
+            }
+
+            // 2. Sort
+            banks.sort((a, b) => {
+                if (sortMode === 'rate-desc') return b.rate - a.rate;
+                if (sortMode === 'rate-asc') return a.rate - b.rate;
+                if (sortMode === 'min-asc') return a.minAmount - b.minAmount;
+                if (sortMode === 'name-asc') return a.bank.localeCompare(b.bank);
+                return 0;
+            });
+            
+            const list = document.getElementById('fdr-list');
+            list.innerHTML = '';
+
+            const resArea = document.getElementById('results-area');
+            if (amount > 0) resArea.style.opacity = '1';
+
+            banks.forEach(bank => {
+                const baseRate = bank.rate;
+                const finalRate = isSenior ? baseRate + 0.50 : baseRate;
+                
+                const grossInterest = amount * (finalRate/100) * years;
+                const netInterest = grossInterest * (1 - taxRate);
+                const netMaturity = amount + netInterest;
+                
+                const card = document.createElement('div');
+                card.className = 'rate-card';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                <h3 style="margin: 0; color: var(--secondary); font-size: 1.1rem;">${bank.bank}</h3>
+                                ${bank.type === 'Islamic' ? '<span style="font-size: 0.6rem; background: #ecfdf5; color: #10b981; padding: 2px 6px; border-radius: 4px; font-weight: 700;">ISLAMIC</span>' : ''}
+                                ${bank.rating === 'AAA' ? '<span style="font-size: 0.6rem; background: #eff6ff; color: #2563eb; padding: 2px 6px; border-radius: 4px; font-weight: 700;">AAA</span>' : ''}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${currentLang === 'bn' ? 'ন্যূনতম' : 'Min.'} ৳${bank.minAmount.toLocaleString()}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">${finalRate.toFixed(2)}%</div>
+                            <div style="font-size: 0.65rem; color: var(--text-muted);">APY ${isSenior ? '(Senior)' : ''}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; border-top: 1px solid #f8fafc; padding-top: 1.5rem;">
+                        <div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">${currentLang === 'bn' ? 'মোট লাভ' : 'Net Profit'}</div>
+                            <div style="font-weight: 700; color: #10b981; font-size: 1.1rem;">৳${Math.round(netInterest).toLocaleString()}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">${currentLang === 'bn' ? 'পূর্ণতা মূল্য' : 'Maturity Value'}</div>
+                            <div style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">৳${Math.round(netMaturity).toLocaleString()}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+                        <button class="btn-primary-outline" style="flex: 1; border-radius: 12px; font-weight: 700; font-size: 0.8rem; padding: 12px;" onclick="App.showInfo('${bank.bank}', ${finalRate.toFixed(2)}, ${Math.round(netInterest)}, ${Math.round(netMaturity)})">
+                            ${currentLang === 'bn' ? 'বিস্তারিত' : 'View Rules'}
+                        </button>
+                        <button title="Share this result" style="width:44px;flex-shrink:0;border-radius:12px;border:1.5px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:0.2s;" onclick="FinanceBD.shareResult('${bank.bank} FDR', 'Rate: ${finalRate.toFixed(2)}% | Net Profit: ৳${Math.round(netInterest).toLocaleString()} | Maturity: ৳${Math.round(netMaturity).toLocaleString()}')"><i data-lucide="share-2" style="width:16px;"></i></button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
     </script>
 </body>
 </html>
+
+
+

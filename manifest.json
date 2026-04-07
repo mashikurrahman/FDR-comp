@@ -1,0 +1,48 @@
+{
+  "name": "Finance BD",
+  "short_name": "FinanceBD",
+  "description": "Bangladesh's smart financial comparison platform — FDR, DPS, EMI, Tax, and more.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "utilities"],
+  "shortcuts": [
+    {
+      "name": "FDR Calculator",
+      "short_name": "FDR",
+      "description": "Compare FDR rates across all banks",
+      "url": "/index.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "DPS Calculator",
+      "short_name": "DPS",
+      "description": "Calculate your DPS maturity",
+      "url": "/dps.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "EMI Tool",
+      "short_name": "EMI",
+      "description": "Calculate loan EMI",
+      "url": "/emi.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

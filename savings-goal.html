@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Goal Planner | Finance BD</title>
+    <meta name="description" content="Plan your savings goal. Enter a target amount and timeline to find how much you need to save monthly via FDR or DPS.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="data.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .goal-hero {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            padding: 90px 0 130px; text-align: center; color: white; position: relative; overflow: hidden;
+        }
+        .goal-hero::before {
+            content:''; position:absolute; width:500px; height:500px;
+            background: radial-gradient(circle, rgba(16,185,129,0.2) 0%, transparent 70%);
+            bottom:-100px; left:-50px; border-radius:50%;
+        }
+        .goal-hero h1 { font-size: clamp(2rem,5vw,3.2rem); margin-bottom:1rem; }
+        .goal-hero h1 span { color:#6ee7b7; }
+        .goal-hero p { font-size:1.1rem; opacity:0.85; max-width:580px; margin:0 auto; }
+
+        .goal-container { margin-top:-70px; padding-bottom:80px; position:relative; z-index:10; }
+        .goal-card {
+            background:white; border-radius:28px; padding:2.5rem;
+            box-shadow:0 30px 80px rgba(0,0,0,0.1); border:1px solid var(--border);
+            max-width:1080px; margin:0 auto;
+        }
+        .goal-layout { display:grid; grid-template-columns:1fr 1fr; gap:3rem; }
+        @media(max-width:900px){ .goal-layout{grid-template-columns:1fr;} }
+
+        .goal-preset { display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.5rem; }
+        .preset-chip {
+            padding:7px 16px; border-radius:99px; border:1.5px solid var(--border);
+            background:white; cursor:pointer; font-size:0.85rem; font-weight:600;
+            color:var(--text-muted); transition:0.2s;
+        }
+        .preset-chip.active, .preset-chip:hover { background:#065f46; color:white; border-color:#065f46; }
+
+        .input-field {
+            width:100%; padding:12px 16px; border-radius:12px; border:1.5px solid var(--border);
+            font-size:1rem; font-family:inherit; font-weight:600; transition:0.2s; margin-top:6px;
+        }
+        .input-field:focus { outline:none; border-color:#059669; box-shadow:0 0 0 4px rgba(5,150,105,0.1); }
+
+        .input-group-label { font-weight:700; font-size:0.9rem; color:var(--secondary); }
+        .input-group-wrap { margin-bottom:1.5rem; }
+
+        .result-box {
+            background:linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border:1px solid #6ee7b7; border-radius:20px; padding:1.75rem;
+            text-align:center; margin-bottom:1.25rem;
+        }
+        .result-box .label { font-size:0.75rem; font-weight:700; color:#065f46; text-transform:uppercase; letter-spacing:1px; }
+        .result-box .val { font-size:2.6rem; font-weight:800; color:#064e3b; font-family:'Outfit'; }
+        .result-box .sub { font-size:0.85rem; color:#065f46; margin-top:4px; }
+
+        .strategy-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem; }
+        @media(max-width:480px){ .strategy-grid{grid-template-columns:1fr;} }
+
+        .strategy-card {
+            background:white; border:1.5px solid var(--border); border-radius:16px;
+            padding:1.25rem; transition:0.3s; cursor:pointer;
+        }
+        .strategy-card:hover { border-color:#059669; box-shadow:0 8px 25px rgba(5,150,105,0.1); }
+        .strategy-card .s-label { font-size:0.7rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); margin-bottom:0.3rem; }
+        .strategy-card .s-title { font-weight:700; color:var(--secondary); font-size:0.95rem; }
+        .strategy-card .s-val { font-size:1.3rem; font-weight:800; color:#059669; margin-top:6px; }
+
+        .timeline-bar { position:relative; height:12px; background:#e2e8f0; border-radius:99px; margin:1rem 0; overflow:hidden; }
+        .timeline-bar .fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#059669,#34d399); transition:width 0.6s ease; }
+
+        .milestone-list { list-style:none; padding:0; margin-top:1.5rem; }
+        .milestone-list li {
+            display:flex; align-items:center; gap:0.75rem; padding:10px 0;
+            border-bottom:1px solid var(--border); font-size:0.9rem;
+        }
+        .milestone-dot { width:32px; height:32px; border-radius:50%; background:#ecfdf5; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+        .chart-container { margin-top:1.5rem; height:190px; }
+
+        .share-row { display:flex; gap:0.75rem; margin-top:1.5rem; }
+        .share-btn {
+            flex:1; padding:10px; border-radius:12px; border:none; cursor:pointer;
+            font-weight:600; font-size:0.85rem; display:flex; align-items:center; justify-content:center; gap:0.4rem; transition:0.2s;
+        }
+        .share-wa { background:#25d366; color:white; }
+        .share-wa:hover { background:#1ebe57; }
+        .share-copy { background:#f1f5f9; color:var(--secondary); }
+        .share-copy:hover { background:#e2e8f0; }
+    </style>
+</head>
+<body class="lang-en">
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo" style="text-decoration:none;">
+                <i data-lucide="trending-up" style="color:var(--primary)"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="goal-hero">
+            <div class="container" style="position:relative;z-index:1;">
+                <div style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(110,231,183,0.2);border:1px solid rgba(110,231,183,0.4);padding:6px 16px;border-radius:99px;margin-bottom:1.5rem;font-size:0.85rem;font-weight:600;color:#6ee7b7;">
+                    <i data-lucide="target" style="width:14px;height:14px;"></i> Financial Goal Planner
+                </div>
+                <h1>Savings <span>Goal</span> Planner</h1>
+                <p>Set a target, choose a timeline — we'll show you exactly how much to save every month via FDR or DPS to reach it.</p>
+            </div>
+        </section>
+
+        <section class="container goal-container">
+            <div class="goal-card">
+                <div class="goal-layout">
+                    <!-- Inputs -->
+                    <div>
+                        <h3 style="margin-bottom:1.25rem;color:var(--secondary);display:flex;align-items:center;gap:0.5rem;">
+                            <i data-lucide="target" style="color:#059669;width:20px;"></i> Set Your Goal
+                        </h3>
+
+                        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">Quick Presets:</p>
+                        <div class="goal-preset">
+                            <button class="preset-chip" data-amount="500000" data-years="3">Emergency Fund ৳5L</button>
+                            <button class="preset-chip" data-amount="1000000" data-years="5">Car Purchase ৳10L</button>
+                            <button class="preset-chip" data-amount="5000000" data-years="10">Home Down Payment ৳50L</button>
+                            <button class="preset-chip" data-amount="2000000" data-years="7">Child Education ৳20L</button>
+                            <button class="preset-chip" data-amount="10000000" data-years="15">Retirement ৳1Cr</button>
+                        </div>
+
+                        <div class="input-group-wrap">
+                            <div class="input-group-label">Goal Name</div>
+                            <input type="text" id="goal-name" class="input-field" placeholder="e.g. Honeymoon Trip, New Car..." value="My Savings Goal">
+                        </div>
+
+                        <div class="input-group-wrap">
+                            <div class="input-group-label">Target Amount (BDT)</div>
+                            <div style="position:relative;">
+                                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--text-muted);">৳</span>
+                                <input type="number" id="goal-amount" class="input-field" style="padding-left:32px;" value="1000000" min="10000">
+                            </div>
+                        </div>
+
+                        <div class="input-group-wrap">
+                            <div class="input-group-label">Existing Savings (BDT)</div>
+                            <div style="position:relative;">
+                                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--text-muted);">৳</span>
+                                <input type="number" id="existing-savings" class="input-field" style="padding-left:32px;" value="0" min="0">
+                            </div>
+                        </div>
+
+                        <div class="input-group-wrap">
+                            <div class="input-group-label">Target Timeline (Years)</div>
+                            <input type="range" id="goal-years" min="1" max="20" step="1" value="5" style="width:100%;margin-top:10px;">
+                            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);margin-top:4px;">
+                                <span>1 Year</span>
+                                <span id="goal-years-label" style="font-weight:700;color:#059669;">5 Years</span>
+                                <span>20 Years</span>
+                            </div>
+                        </div>
+
+                        <div class="input-group-wrap">
+                            <div class="input-group-label">Expected Return Rate</div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-top:8px;">
+                                <label style="display:flex;align-items:center;gap:6px;padding:10px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-size:0.85rem;font-weight:600;">
+                                    <input type="radio" name="return-rate" value="8.5" style="accent-color:#059669;"> FDR (8.5%)
+                                </label>
+                                <label style="display:flex;align-items:center;gap:6px;padding:10px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-size:0.85rem;font-weight:600;">
+                                    <input type="radio" name="return-rate" value="10.5" checked style="accent-color:#059669;"> DPS (10.5%)
+                                </label>
+                                <label style="display:flex;align-items:center;gap:6px;padding:10px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-size:0.85rem;font-weight:600;">
+                                    <input type="radio" name="return-rate" value="12" style="accent-color:#059669;"> Stocks (12%)
+                                </label>
+                            </div>
+                        </div>
+
+                        <label style="display:flex;align-items:center;gap:0.75rem;cursor:pointer;font-size:0.9rem;font-weight:500;padding:1rem;background:#f8fafc;border-radius:12px;border:1px solid var(--border);">
+                            <input type="checkbox" id="inflation-adj-goal" style="width:18px;height:18px;accent-color:#059669;" checked>
+                            Adjust goal for 9% inflation
+                        </label>
+                    </div>
+
+                    <!-- Results -->
+                    <div>
+                        <h3 style="margin-bottom:1.25rem;color:var(--secondary);display:flex;align-items:center;gap:0.5rem;">
+                            <i data-lucide="bar-chart-2" style="color:#059669;width:20px;"></i> Your Plan
+                        </h3>
+
+                        <div class="result-box">
+                            <div class="label">Monthly Savings Required</div>
+                            <div class="val" id="monthly-required">৳0</div>
+                            <div class="sub" id="goal-sub-text">to reach your goal by 2031</div>
+                        </div>
+
+                        <div class="strategy-grid">
+                            <div class="strategy-card">
+                                <div class="s-label">Via FDR (8.5%)</div>
+                                <div class="s-title">Monthly Deposit</div>
+                                <div class="s-val" id="fdr-monthly">৳0</div>
+                            </div>
+                            <div class="strategy-card">
+                                <div class="s-label">Via DPS (10.5%)</div>
+                                <div class="s-title">Monthly Deposit</div>
+                                <div class="s-val" id="dps-monthly">৳0</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom:0.5rem;">
+                            <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;">
+                                <span>Progress to Goal</span>
+                                <span id="progress-pct">0%</span>
+                            </div>
+                            <div class="timeline-bar"><div class="fill" id="progress-fill" style="width:0%;"></div></div>
+                        </div>
+
+                        <ul class="milestone-list" id="milestone-list"></ul>
+
+                        <div class="chart-container">
+                            <canvas id="goalChart"></canvas>
+                        </div>
+
+                        <div class="share-row">
+                            <button class="share-btn share-wa" onclick="shareOnWhatsApp()">
+                                <i data-lucide="message-circle" style="width:16px;"></i> Share Plan
+                            </button>
+                            <button class="share-btn share-copy" onclick="copyPlan()">
+                                <i data-lucide="copy" style="width:16px;"></i> Copy Summary
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo"><i data-lucide="trending-up"></i><span>Finance <span>BD</span></span></div>
+                <p>Bangladesh's smart financial planning platform. Returns are indicative and not guaranteed.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Tools</h4>
+                <a href="index.html">FDR Calculator</a>
+                <a href="dps.html">DPS Calculator</a>
+                <a href="savings-goal.html">Savings Goal</a>
+                <a href="net-worth.html">Net Worth</a>
+            </div>
+        </div>
+        <div class="container copyright"><p>&copy; 2026 Finance BD.</p></div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+        let goalChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initEvents();
+            calculate();
+        });
+
+        function initEvents() {
+            ['goal-amount', 'existing-savings', 'goal-name', 'inflation-adj-goal'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', calculate);
+            });
+            document.getElementById('goal-years').addEventListener('input', () => {
+                calculate();
+            });
+            document.querySelectorAll('input[name="return-rate"]').forEach(r => r.addEventListener('change', calculate));
+            document.querySelectorAll('.preset-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    document.getElementById('goal-amount').value = chip.dataset.amount;
+                    document.getElementById('goal-years').value = chip.dataset.years;
+                    calculate();
+                });
+            });
+        }
+
+        function calcMonthlyRequired(target, existing, years, rate) {
+            const r = rate / (12 * 100);
+            const n = years * 12;
+            const futureExisting = existing * Math.pow(1 + r, n);
+            const remaining = Math.max(0, target - futureExisting);
+            if (r === 0) return remaining / n;
+            return remaining * r / (Math.pow(1 + r, n) - 1);
+        }
+
+        function calculate() {
+            const target = parseFloat(document.getElementById('goal-amount').value) || 0;
+            const existing = parseFloat(document.getElementById('existing-savings').value) || 0;
+            const years = parseInt(document.getElementById('goal-years').value);
+            const rate = parseFloat(document.querySelector('input[name="return-rate"]:checked').value);
+            const adjustInflation = document.getElementById('inflation-adj-goal').checked;
+
+            document.getElementById('goal-years-label').textContent = years + ' Year' + (years > 1 ? 's' : '');
+
+            const inflationRate = 9;
+            const adjustedTarget = adjustInflation ? target * Math.pow(1 + inflationRate / 100, years) : target;
+
+            const monthly = calcMonthlyRequired(adjustedTarget, existing, years, rate);
+            const fdrMonthly = calcMonthlyRequired(adjustedTarget, existing, years, 8.5);
+            const dpsMonthly = calcMonthlyRequired(adjustedTarget, existing, years, 10.5);
+
+            const targetYear = new Date().getFullYear() + years;
+            const progressPct = Math.min(100, (existing / adjustedTarget) * 100);
+
+            document.getElementById('monthly-required').textContent = formatCurrency(monthly);
+            document.getElementById('goal-sub-text').textContent = `to reach ${formatCurrency(adjustedTarget)} by ${targetYear}${adjustInflation ? ' (inflation-adjusted)' : ''}`;
+            document.getElementById('fdr-monthly').textContent = formatCurrency(fdrMonthly);
+            document.getElementById('dps-monthly').textContent = formatCurrency(dpsMonthly);
+            document.getElementById('progress-pct').textContent = progressPct.toFixed(1) + '%';
+            document.getElementById('progress-fill').style.width = progressPct + '%';
+
+            renderMilestones(adjustedTarget, existing, years, rate);
+            renderChart(adjustedTarget, existing, years, rate);
+        }
+
+        function renderMilestones(target, existing, years, rate) {
+            const r = rate / (12 * 100);
+            const monthly = calcMonthlyRequired(target, existing, years, rate);
+            const milestones = [0.25, 0.5, 0.75, 1.0];
+            const icons = ['🌱','🌿','🌳','🏆'];
+            const labels = ['25% Reached','Halfway There!','75% Done','Goal Achieved!'];
+            const ul = document.getElementById('milestone-list');
+            ul.innerHTML = '';
+
+            milestones.forEach((pct, i) => {
+                const goalAtMilestone = target * pct;
+                let months = 0;
+                let accum = existing;
+                while (accum < goalAtMilestone && months < years * 12 + 1) {
+                    accum = accum * (1 + r) + monthly;
+                    months++;
+                }
+                const reachYear = new Date().getFullYear() + Math.floor(months / 12);
+                const reachMonth = months % 12;
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="milestone-dot">${icons[i]}</div>
+                    <div>
+                        <div style="font-weight:600;color:var(--secondary);">${labels[i]}</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted);">${formatCurrency(goalAtMilestone)} — ~${reachYear}${reachMonth > 0 ? ', Month ' + reachMonth : ''}</div>
+                    </div>
+                `;
+                ul.appendChild(li);
+            });
+        }
+
+        function renderChart(target, existing, years, rate) {
+            const r = rate / (12 * 100);
+            const monthly = calcMonthlyRequired(target, existing, years, rate);
+            const labels = [], values = [];
+            let accum = existing;
+            for (let y = 0; y <= years; y++) {
+                labels.push(new Date().getFullYear() + y + '');
+                values.push(Math.round(accum));
+                for (let m = 0; m < 12; m++) accum = accum * (1 + r) + monthly;
+            }
+
+            const ctx = document.getElementById('goalChart').getContext('2d');
+            if (goalChart) goalChart.destroy();
+            goalChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Savings Growth',
+                        data: values,
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5,150,105,0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#059669'
+                    }, {
+                        label: 'Target',
+                        data: Array(labels.length).fill(target),
+                        borderColor: '#ef4444',
+                        borderDash: [6, 4],
+                        pointRadius: 0,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { callback: v => '৳' + (v/100000).toFixed(0) + 'L' }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function formatCurrency(n) { return '৳' + Math.round(n).toLocaleString('en-IN'); }
+
+        function shareOnWhatsApp() {
+            const name = document.getElementById('goal-name').value;
+            const monthly = document.getElementById('monthly-required').textContent;
+            const sub = document.getElementById('goal-sub-text').textContent;
+            const text = `🎯 My Savings Goal: "${name}"\n💰 Monthly Required: ${monthly}\n📅 ${sub}\n\nPlan yours at Finance BD!`;
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        }
+
+        function copyPlan() {
+            const name = document.getElementById('goal-name').value;
+            const monthly = document.getElementById('monthly-required').textContent;
+            const sub = document.getElementById('goal-sub-text').textContent;
+            const text = `Savings Goal: "${name}" | Monthly: ${monthly} | ${sub}`;
+            navigator.clipboard.writeText(text).then(() => alert('Copied to clipboard!'));
+        }
+    </script>
+</body>
+</html>

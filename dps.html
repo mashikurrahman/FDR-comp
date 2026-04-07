@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPS Calculator 2026 | Finance BD</title>
+    <meta name="description" content="Calculate your DPS (Deposit Pension Scheme) maturity value across all major Bangladesh banks. Compare monthly savings returns and find the best DPS scheme.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="data.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dps-hero {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 100px 0 140px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .dps-hero::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+            top: -150px; right: -100px;
+            border-radius: 50%;
+        }
+        .dps-hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem; }
+        .dps-hero h1 span { color: #818cf8; }
+        .dps-hero p { font-size: 1.2rem; opacity: 0.8; max-width: 600px; margin: 0 auto; }
+
+        .dps-container {
+            margin-top: -80px;
+            padding-bottom: 80px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .dps-card {
+            background: white;
+            border-radius: 30px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .dps-layout {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 900px) {
+            .dps-layout { grid-template-columns: 1fr; }
+        }
+
+        .slider-group { margin-bottom: 2rem; }
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+        .value-pill {
+            background: var(--primary);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        input[type="range"] {
+            width: 100%; height: 6px;
+            background: #e2e8f0; border-radius: 5px;
+            appearance: none; border: none; cursor: pointer;
+        }
+
+        .result-hero {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 20px;
+            border: 1px solid #bae6fd;
+            margin-bottom: 1.5rem;
+        }
+        .result-hero .label { font-size: 0.8rem; font-weight: 700; color: #0369a1; text-transform: uppercase; letter-spacing: 1px; }
+        .result-hero .big-val { font-size: 2.8rem; font-weight: 800; color: #0f172a; font-family: 'Outfit'; }
+        .result-hero .sub-val { font-size: 0.9rem; color: #0369a1; margin-top: 4px; }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-pill {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 14px;
+            border: 1px solid #f1f5f9;
+            text-align: center;
+        }
+        .stat-pill .l { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+        .stat-pill .v { font-size: 1rem; font-weight: 700; color: var(--secondary); margin-top: 3px; }
+
+        .bank-table { width: 100%; border-collapse: collapse; margin-top: 2rem; }
+        .bank-table th { text-align: left; padding: 10px 12px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+        .bank-table td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .bank-table tr:hover td { background: #f8fafc; }
+        .bank-table tr.best-row td { background: #f0fdf4; }
+        .bank-table tr.best-row td:first-child { font-weight: 700; color: var(--secondary); border-left: 3px solid #10b981; }
+
+        .inflation-note {
+            margin-top: 1.5rem;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            font-size: 0.85rem;
+            color: #92400e;
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+        .chart-wrap { margin-top: 1.5rem; height: 200px; }
+    </style>
+</head>
+<body class="lang-en">
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo" style="text-decoration: none;">
+                <i data-lucide="trending-up" style="color: var(--primary)"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="dps-hero">
+            <div class="container" style="position:relative;z-index:1;">
+                <div style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(129,140,248,0.2);border:1px solid rgba(129,140,248,0.4);padding:6px 16px;border-radius:99px;margin-bottom:1.5rem;font-size:0.85rem;font-weight:600;color:#a5b4fc;">
+                    <i data-lucide="piggy-bank" style="width:14px;height:14px;"></i> Deposit Pension Scheme
+                </div>
+                <h1>DPS <span>Calculator</span></h1>
+                <p>Calculate your monthly savings maturity across all major Bangladesh banks. Find the best DPS scheme for your financial goals.</p>
+            </div>
+        </section>
+
+        <section class="container dps-container">
+            <div class="dps-card">
+                <div class="dps-layout">
+                    <!-- Inputs -->
+                    <div class="dps-inputs">
+                        <h3 style="margin-bottom:2rem;color:var(--secondary);display:flex;align-items:center;gap:0.5rem;">
+                            <i data-lucide="sliders-horizontal" style="color:var(--primary);width:20px;"></i> Configure Your DPS
+                        </h3>
+
+                        <div class="slider-group">
+                            <label>
+                                <span>Monthly Deposit</span>
+                                <span class="value-pill" id="monthly-display">৳5,000</span>
+                            </label>
+                            <input type="range" id="monthly-slider" min="500" max="50000" step="500" value="5000">
+                            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);margin-top:4px;">
+                                <span>৳500</span><span>৳50,000</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-group">
+                            <label>
+                                <span>Tenure (Years)</span>
+                                <span class="value-pill" id="tenure-display">5 Years</span>
+                            </label>
+                            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                                <button class="tenure-shortcut-btn active" data-val="3">3 Yrs</button>
+                                <button class="tenure-shortcut-btn" data-val="5">5 Yrs</button>
+                                <button class="tenure-shortcut-btn" data-val="7">7 Yrs</button>
+                                <button class="tenure-shortcut-btn" data-val="10">10 Yrs</button>
+                            </div>
+                            <input type="range" id="tenure-slider" min="1" max="10" step="1" value="5">
+                        </div>
+
+                        <div class="slider-group">
+                            <label>
+                                <span>Expected Rate (% p.a.)</span>
+                                <span class="value-pill" id="rate-display">9.0%</span>
+                            </label>
+                            <input type="range" id="rate-slider" min="4" max="12" step="0.25" value="9">
+                        </div>
+
+                        <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.5rem;padding:1rem;background:#f8fafc;border-radius:14px;border:1px solid var(--border);">
+                            <label style="display:flex;align-items:center;gap:0.75rem;cursor:pointer;font-size:0.9rem;font-weight:500;">
+                                <input type="checkbox" id="show-inflation" style="width:18px;height:18px;accent-color:var(--primary);" checked>
+                                Show inflation-adjusted (real) returns
+                            </label>
+                        </div>
+
+                        <div style="margin-top:1.5rem;">
+                            <label style="display:block;font-weight:600;margin-bottom:0.5rem;font-size:0.9rem;">Inflation Rate Assumption</label>
+                            <select id="inflation-rate" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--border);font-family:inherit;font-size:0.9rem;">
+                                <option value="7">7% (Optimistic)</option>
+                                <option value="9" selected>9% (Current BD Average)</option>
+                                <option value="11">11% (Pessimistic)</option>
+                            </select>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <canvas id="dpsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div class="dps-results">
+                        <div class="result-hero">
+                            <div class="label">Maturity Value (Nominal)</div>
+                            <div class="big-val" id="res-maturity">৳0</div>
+                            <div class="sub-val" id="res-real">Real Value (Inflation-Adj.): ৳0</div>
+                        </div>
+
+                        <div class="stats-row">
+                            <div class="stat-pill">
+                                <div class="l">Total Deposited</div>
+                                <div class="v" id="res-deposited">৳0</div>
+                            </div>
+                            <div class="stat-pill">
+                                <div class="l">Total Interest</div>
+                                <div class="v" id="res-interest" style="color:#10b981;">৳0</div>
+                            </div>
+                            <div class="stat-pill">
+                                <div class="l">Return %</div>
+                                <div class="v" id="res-return-pct" style="color:var(--primary);">0%</div>
+                            </div>
+                        </div>
+
+                        <div id="inflation-note" class="inflation-note">
+                            <i data-lucide="info" style="width:16px;flex-shrink:0;margin-top:2px;color:#d97706;"></i>
+                            <span>At 9% inflation, your <strong id="note-maturity">৳0</strong> maturity will have the purchasing power of <strong id="note-real">৳0</strong> in today's money. Plan extra to beat inflation!</span>
+                        </div>
+
+                        <h4 style="margin:1.5rem 0 0.75rem;color:var(--secondary);font-size:0.95rem;display:flex;align-items:center;gap:0.5rem;">
+                            <i data-lucide="landmark" style="width:16px;color:var(--primary);"></i> Bank-wise Comparison
+                        </h4>
+                        <div style="overflow-x:auto;">
+                            <table class="bank-table" id="bank-compare-table">
+                                <thead>
+                                    <tr>
+                                        <th>Bank</th>
+                                        <th>Rate</th>
+                                        <th>Maturity</th>
+                                        <th>Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bank-compare-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo"><i data-lucide="trending-up"></i><span>Finance <span>BD</span></span></div>
+                <p>Data-driven financial tools for Bangladeshi users. DPS rates are indicative and subject to bank-specific T&Cs.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Tools</h4>
+                <a href="index.html">FDR Calculator</a>
+                <a href="dps.html">DPS Calculator</a>
+                <a href="savings-goal.html">Savings Goal</a>
+                <a href="emi.html">EMI Tool</a>
+                <a href="tax.html">Income Tax</a>
+            </div>
+        </div>
+        <div class="container copyright"><p>&copy; 2026 Finance BD.</p></div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+        let dpsChart = null;
+
+        const DPS_BANKS = [
+            { name: 'NRBC Bank',          rate: 11.5, type: 'Conventional' },
+            { name: 'NRB Bank',           rate: 11.0, type: 'Conventional' },
+            { name: 'One Bank',           rate: 10.75, type: 'Conventional' },
+            { name: 'Mutual Trust Bank',  rate: 10.5, type: 'Conventional' },
+            { name: 'Mercantile Bank',    rate: 10.25, type: 'Conventional' },
+            { name: 'Jamuna Bank',        rate: 10.0, type: 'Islamic' },
+            { name: 'Bank Asia',          rate: 10.0, type: 'Islamic' },
+            { name: 'Islami Bank BB',     rate: 9.5,  type: 'Islamic' },
+            { name: 'Standard Chartered', rate: 9.5,  type: 'Conventional' },
+            { name: 'BRAC Bank',          rate: 9.25, type: 'Conventional' },
+            { name: 'Dutch-Bangla Bank',  rate: 9.0,  type: 'Conventional' },
+            { name: 'Sonali Bank PLC',    rate: 8.5,  type: 'Govt-Backed' },
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initSliders();
+            initTenureShortcuts();
+            calculate();
+        });
+
+        function initSliders() {
+            ['monthly-slider', 'tenure-slider', 'rate-slider'].forEach(id =>
+                document.getElementById(id).addEventListener('input', calculate)
+            );
+            document.getElementById('show-inflation').addEventListener('change', calculate);
+            document.getElementById('inflation-rate').addEventListener('change', calculate);
+        }
+
+        function initTenureShortcuts() {
+            document.querySelectorAll('.tenure-shortcut-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tenure-shortcut-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('tenure-slider').value = btn.dataset.val;
+                    calculate();
+                });
+            });
+        }
+
+        function formatCurrency(n) {
+            return '৳' + Math.round(n).toLocaleString('en-IN');
+        }
+
+        function calcDPS(monthly, years, rate) {
+            const r = rate / (12 * 100);
+            const n = years * 12;
+            // DPS formula: M = P * [(1+r)^n - 1] / r * (1+r)
+            return monthly * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+        }
+
+        function calculate() {
+            const monthly = parseFloat(document.getElementById('monthly-slider').value);
+            const years = parseInt(document.getElementById('tenure-slider').value);
+            const rate = parseFloat(document.getElementById('rate-slider').value);
+            const inflationRate = parseFloat(document.getElementById('inflation-rate').value);
+            const showInflation = document.getElementById('show-inflation').checked;
+
+            document.getElementById('monthly-display').textContent = formatCurrency(monthly);
+            document.getElementById('tenure-display').textContent = years + ' Years';
+            document.getElementById('rate-display').textContent = rate.toFixed(2) + '%';
+
+            const maturity = calcDPS(monthly, years, rate);
+            const totalDeposited = monthly * years * 12;
+            const totalInterest = maturity - totalDeposited;
+            const returnPct = ((maturity / totalDeposited - 1) * 100).toFixed(1);
+
+            // Real value after inflation
+            const realValue = maturity / Math.pow(1 + inflationRate / 100, years);
+
+            document.getElementById('res-maturity').textContent = formatCurrency(maturity);
+            document.getElementById('res-deposited').textContent = formatCurrency(totalDeposited);
+            document.getElementById('res-interest').textContent = formatCurrency(totalInterest);
+            document.getElementById('res-return-pct').textContent = returnPct + '%';
+
+            const inflNote = document.getElementById('inflation-note');
+            if (showInflation) {
+                document.getElementById('res-real').textContent = `Real Value (Inflation-Adj.): ${formatCurrency(realValue)}`;
+                document.getElementById('note-maturity').textContent = formatCurrency(maturity);
+                document.getElementById('note-real').textContent = formatCurrency(realValue);
+                inflNote.style.display = 'flex';
+                if (window.lucide) lucide.createIcons();
+            } else {
+                document.getElementById('res-real').textContent = '';
+                inflNote.style.display = 'none';
+            }
+
+            renderBankTable(monthly, years, inflationRate, showInflation);
+            updateChart(totalDeposited, totalInterest);
+        }
+
+        function renderBankTable(monthly, years, inflRate, showInflation) {
+            const tbody = document.getElementById('bank-compare-body');
+            tbody.innerHTML = '';
+
+            const results = DPS_BANKS.map(b => ({ ...b, maturity: calcDPS(monthly, years, b.rate) }));
+            results.sort((a, b) => b.maturity - a.maturity);
+            const maxMat = results[0].maturity;
+
+            results.forEach((b, i) => {
+                const realMat = b.maturity / Math.pow(1 + inflRate / 100, years);
+                const tr = document.createElement('tr');
+                if (b.maturity === maxMat) tr.className = 'best-row';
+                tr.innerHTML = `
+                    <td>${b.maturity === maxMat ? '🏆 ' : ''}${b.name}</td>
+                    <td style="font-weight:700;color:var(--primary);">${b.rate}%</td>
+                    <td>
+                        <div style="font-weight:700;">${formatCurrency(b.maturity)}</div>
+                        ${showInflation ? `<div style="font-size:0.75rem;color:var(--text-muted);">Real: ${formatCurrency(realMat)}</div>` : ''}
+                    </td>
+                    <td><span style="font-size:0.7rem;padding:2px 8px;border-radius:4px;font-weight:700;background:${b.type==='Islamic'?'#ecfdf5':b.type==='Govt-Backed'?'#fef2f2':'#eff6ff'};color:${b.type==='Islamic'?'#065f46':b.type==='Govt-Backed'?'#991b1b':'#1e40af'};">${b.type}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateChart(deposited, interest) {
+            const ctx = document.getElementById('dpsChart').getContext('2d');
+            if (dpsChart) dpsChart.destroy();
+            dpsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Principal', 'Interest Earned'],
+                    datasets: [{
+                        data: [deposited, interest],
+                        backgroundColor: ['rgba(37,99,235,0.8)', 'rgba(16,185,129,0.8)'],
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { callback: v => '৳' + (v/100000).toFixed(1) + 'L', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+    </script>
+    <style>
+        .tenure-shortcut-btn {
+            padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--border);
+            background: white; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+            transition: 0.2s; color: var(--text-muted);
+        }
+        .tenure-shortcut-btn.active, .tenure-shortcut-btn:hover {
+            background: var(--primary); color: white; border-color: var(--primary);
+        }
+    </style>
+</body>
+</html>

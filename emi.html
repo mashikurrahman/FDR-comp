@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic EMI Tool | Finance BD</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Scripts -->
+    <script src="data.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --neon-blue: #6366f1;
+            --neon-purple: #a855f7;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #f8fafc, #f1f5f9);
+            transition: background 0.3s;
+        }
+
+        .emi-hero {
+            padding: 120px 0 160px;
+            text-align: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+        }
+
+        .emi-hero h1 { font-size: 3.5rem; letter-spacing: -1px; margin-bottom: 1rem; }
+        .emi-hero p { font-size: 1.25rem; opacity: 0.8; max-width: 600px; margin: 0 auto; }
+
+        .emi-container { margin-top: -100px; padding-bottom: 100px; position: relative; z-index: 10; }
+
+        .glass-calculator {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.08);
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 4rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .glass-calculator { grid-template-columns: 1fr; padding: 30px; }
+        }
+
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .slider-group .value-display {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.96rem;
+        }
+
+        input[type="range"] {
+            width: 100%; height: 6px; background: #e2e8f0; border-radius: 5px; appearance: none; margin: 15px 0; border: none; cursor: pointer;
+        }
+
+        .emi-value-big {
+            font-size: 3.5rem; font-weight: 800; font-family: 'Outfit'; color: var(--secondary);
+            background: linear-gradient(135deg, #1e293b, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box {
+            padding: 1.25rem; background: white; border-radius: 20px; border: 1px solid #f1f5f9; text-align: left;
+            transition: all 0.3s;
+        }
+        .stat-box:hover { border-color: var(--primary); box-shadow: 0 10px 25px rgba(37,99,235,0.05); }
+        .stat-box .label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
+        .stat-box .val { font-size: 1.15rem; font-weight: 700; }
+
+        .btn-futuristic {
+            width: 100%; padding: 18px; border-radius: 16px; border: none;
+            background: var(--secondary); color: white; font-weight: 700; cursor: pointer;
+            transition: all 0.3s; margin-top: 2rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .btn-futuristic:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        
+        .amortization-table {
+            width: 100%; border-collapse: collapse; margin-top: 1rem;
+        }
+        .amortization-table th, .amortization-table td {
+            text-align: right; padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem;
+        }
+        .amortization-table th {
+            text-align: right; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.75rem;
+        }
+        .amortization-table th:first-child, .amortization-table td:first-child { text-align: left; }
+    </style>
+</head>
+<body class="lang-en">
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo" style="text-decoration: none;">
+                <i data-lucide="trending-up" style="color: var(--primary)"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="emi-hero">
+            <div class="container">
+                <h1 id="hero-title" data-t="hero_title">Next-Gen EMI Tool</h1>
+                <p id="hero-subtitle" data-t="hero_subtitle">Plan your future with precision. Compare total interest and find the best financing path.</p>
+            </div>
+        </section>
+
+        <section class="container emi-container">
+            <div class="glass-calculator">
+                <div class="input-sliders">
+                    <div class="slider-group">
+                        <label>
+                            <span data-t="loan_amount">Loan Amount</span>
+                            <span class="value-display" id="loan-val">৳10,00,000</span>
+                        </label>
+                        <input type="range" id="loan-slider" min="50000" max="10000000" step="50000" value="1000000">
+                    </div>
+
+                    <div class="slider-group">
+                        <label>
+                            <span data-t="interest_rate">Interest Rate (% APR)</span>
+                            <span class="value-display" id="rate-val">9.5%</span>
+                        </label>
+                        <input type="range" id="rate-slider" min="1" max="25" step="0.25" value="12">
+                    </div>
+
+                    <div class="slider-group">
+                        <label>
+                            <span data-t="tenure_years">Tenure (Years)</span>
+                            <span class="value-display" id="years-val">5 Years</span>
+                        </label>
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <button class="tenure-shortcut" onclick="setSlider('years-slider', 1)" style="flex:1; padding: 6px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer;">1 Yr</button>
+                            <button class="tenure-shortcut" onclick="setSlider('years-slider', 3)" style="flex:1; padding: 6px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer;">3 Yrs</button>
+                            <button class="tenure-shortcut" onclick="setSlider('years-slider', 5)" style="flex:1; padding: 6px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer;">5 Yrs</button>
+                            <button class="tenure-shortcut" onclick="setSlider('years-slider', 10)" style="flex:1; padding: 6px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer;">10 Yrs</button>
+                        </div>
+                        <input type="range" id="years-slider" min="1" max="25" step="1" value="5">
+                    </div>
+
+                    <div class="calc-info" style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); background: #fef2f2; padding: 15px; border-radius: 12px; border: 1px solid #fee2e2;">
+                        <i data-lucide="info" style="width: 14px; vertical-align: middle; color: #ef4444;"></i> 
+                        <strong>Market Note:</strong> As of 2026, most Personal Loans range between 12-14% APR.
+                    </div>
+                </div>
+
+                <div class="emi-display">
+                    <div class="stat-box" style="width: 100%; text-align: center; border: none; background: transparent; padding: 0;">
+                        <div class="label" data-t="monthly_emi" style="font-weight: 700; color: var(--primary);">Estimated Monthly EMI</div>
+                        <div class="emi-value-big" id="emi-result">৳0</div>
+                    </div>
+
+                    <div class="summary-stats" style="margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%;">
+                        <div class="stat-box">
+                            <div class="label" data-t="total_interest">Total Interest</div>
+                            <div class="val" id="total-interest">৳0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label" data-t="total_payment">Total Amount</div>
+                            <div class="val" id="total-amount">৳0</div>
+                        </div>
+                    </div>
+
+                    <div id="chart-container" style="margin-top: 2rem; width: 100%; max-width: 280px;">
+                        <canvas id="emiChart"></canvas>
+                    </div>
+
+                    <button class="btn-futuristic" onclick="location.href='personal-loan.html'">
+                        <span data-t="check_loan_offers">Check Bank Eligibility</span>
+                        <i data-lucide="shield-check"></i>
+                    </button>
+                </div>
+            </div>
+        <!-- New Amortization Section -->
+        <section class="container" style="margin-bottom: 4rem;">
+            <div style="background: white; border-radius: 20px; padding: 2.5rem; border: 1px solid var(--border); overflow-x: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.02);">
+                <h3 style="margin-bottom: 1.5rem; color: var(--secondary); display: flex; align-items: center; gap: 0.5rem;">
+                    <i data-lucide="calendar-days" style="color: var(--primary);"></i> Amortization Schedule
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">A detailed month-by-month breakdown of your estimated loan repayment journey.</p>
+                
+                <table class="amortization-table" id="amort-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Principal Paid</th>
+                            <th>Interest Paid</th>
+                            <th>Balance Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <button class="btn-primary-outline" id="load-more-btn" style="display: none; padding: 10px 20px; border-radius: 12px;" onclick="renderMoreRows()">Load More Months</button>
+                    <button class="btn-primary-outline" id="load-all-btn" style="display: none; padding: 10px 20px; border-radius: 12px; margin-left: 10px;" onclick="renderAllRows()">Show All</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                     <i data-lucide="trending-up"></i>
+                    <span>Finance <span>BD</span></span>
+                </div>
+                <p>Data-driven financial tools for Bangladeshi users. Rates and limits are based on standard 2026 bank policies.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Smart Tools</h4>
+                <a href="index.html">FDR Comparison</a>
+                <a href="cards.html">Card Eligibility</a>
+                <a href="personal-loan.html">Personal Loan</a>
+            </div>
+        </div>
+        <div class="container copyright">
+            <p>&copy; 2026 Finance BD.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="lead-modal.js"></script>
+    <script>
+        let currentLang = localStorage.getItem('siteLang') || 'en';
+        let emiChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage(currentLang);
+            initCalculator();
+            lucide.createIcons();
+        });
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('siteLang', lang);
+            
+            document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`lang-${lang}`).classList.add('active');
+            
+            if (lang === 'bn') document.body.classList.add('lang-bn');
+            else document.body.classList.remove('lang-bn');
+
+            const dict = FDR_DATA.translations[lang];
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            calculateEMI();
+        }
+
+        function formatCurrency(num) {
+            return '৳' + parseFloat(num).toLocaleString('en-IN');
+        }
+
+        function initCalculator() {
+            ['loan-slider', 'rate-slider', 'years-slider'].forEach(id => {
+                document.getElementById(id).addEventListener('input', calculateEMI);
+            });
+            calculateEMI();
+        }
+        
+        function setSlider(id, val) {
+            const el = document.getElementById(id);
+            el.value = val;
+            calculateEMI();
+        }
+
+        function updateSliderFill(el) {
+            const min = parseFloat(el.min) || 0;
+            const max = parseFloat(el.max) || 100;
+            const val = parseFloat(el.value);
+            const percentage = ((val - min) / (max - min)) * 100;
+            el.style.background = `linear-gradient(to right, var(--primary) ${percentage}%, #e2e8f0 ${percentage}%)`;
+        }
+
+        function calculateEMI() {
+            const p = parseFloat(document.getElementById('loan-slider').value);
+            const r = parseFloat(document.getElementById('rate-slider').value) / (12 * 100);
+            const n = parseInt(document.getElementById('years-slider').value) * 12;
+
+            document.getElementById('loan-val').textContent = formatCurrency(p);
+            document.getElementById('rate-val').textContent = document.getElementById('rate-slider').value + '%';
+            document.getElementById('years-val').textContent = document.getElementById('years-slider').value + (currentLang === 'bn' ? ' বছর' : ' Years');
+
+            // Visual fills
+            ['loan-slider', 'rate-slider', 'years-slider'].forEach(id => updateSliderFill(document.getElementById(id)));
+
+            const emi = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            const totalPayment = emi * n;
+            const totalInterest = totalPayment - p;
+
+            document.getElementById('emi-result').textContent = formatCurrency(Math.round(emi));
+            document.getElementById('total-interest').textContent = formatCurrency(Math.round(totalInterest));
+            document.getElementById('total-amount').textContent = formatCurrency(Math.round(totalPayment));
+
+            updateChart(p, totalInterest);
+            generateAmortizationSchedule(p, r, n, emi);
+        }
+
+        let globalAmortData = [];
+        let renderLimit = 12;
+
+        function generateAmortizationSchedule(principal, rate, months, emi) {
+            globalAmortData = [];
+            let balance = principal;
+            for(let i=1; i<=months; i++) {
+                let interestForMonth = balance * rate;
+                let principalForMonth = emi - interestForMonth;
+                balance -= principalForMonth;
+                if(balance < 0) balance = 0;
+                
+                globalAmortData.push({
+                    month: i,
+                    principal: principalForMonth,
+                    interest: interestForMonth,
+                    balance: balance
+                });
+            }
+            renderLimit = 12;
+            renderAmortization();
+        }
+
+        function renderAmortization() {
+            const tbody = document.querySelector('#amort-table tbody');
+            tbody.innerHTML = '';
+            
+            const limit = Math.min(renderLimit, globalAmortData.length);
+            for(let i=0; i<limit; i++) {
+                let d = globalAmortData[i];
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${d.month}</td>
+                    <td style="color: #10b981;">${formatCurrency(Math.round(d.principal))}</td>
+                    <td style="color: #ef4444;">${formatCurrency(Math.round(d.interest))}</td>
+                    <td style="font-weight: 600;">${formatCurrency(Math.round(d.balance))}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            const btnMore = document.getElementById('load-more-btn');
+            const btnAll = document.getElementById('load-all-btn');
+            if(renderLimit < globalAmortData.length) {
+                btnMore.style.display = 'inline-block';
+                btnAll.style.display = 'inline-block';
+            } else {
+                btnMore.style.display = 'none';
+                btnAll.style.display = 'none';
+            }
+        }
+
+        function renderMoreRows() {
+            renderLimit += 12;
+            renderAmortization();
+        }
+
+        function renderAllRows() {
+            renderLimit = globalAmortData.length;
+            renderAmortization();
+        }
+
+        function updateChart(principal, interest) {
+            const ctx = document.getElementById('emiChart').getContext('2d');
+            if (emiChart) emiChart.destroy();
+
+            emiChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: currentLang === 'bn' ? ['আসল', 'সুদ'] : ['Principal', 'Interest'],
+                    datasets: [{
+                        data: [principal, interest],
+                        backgroundColor: ['#2563eb', '#10b981'],
+                        borderWidth: 0,
+                        hoverOffset: 20
+                    }]
+                },
+                options: {
+                    cutout: '75%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 25, usePointStyle: true, font: {family: 'Inter', weight: 'bold'}, color: currentLang === 'bn' ? '#334155' : '#64748b' } }
+                    },
+                    animation: { animateScale: true, animateRotate: true, duration: 800, easing: 'easeOutQuart' }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+

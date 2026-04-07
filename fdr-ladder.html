@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDR Ladder Strategy | Finance BD</title>
+    <meta name="description" content="Build an FDR Ladder strategy for Bangladesh. Split your deposits across 1, 3, and 5 year tenures to maximize liquidity and returns.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="data.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .ladder-hero {
+            background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%);
+            padding: 90px 0 130px; text-align: center; color: white; position: relative; overflow: hidden;
+        }
+        .ladder-hero h1 { font-size: clamp(2rem,5vw,3.2rem); margin-bottom:1rem; }
+        .ladder-hero h1 span { color: #fdba74; }
+        .ladder-hero p { font-size:1.1rem; opacity:0.85; max-width:580px; margin:0 auto; }
+
+        .ladder-container { margin-top:-70px; padding-bottom:80px; position:relative; z-index:10; }
+        .ladder-card {
+            background:white; border-radius:28px; padding:2.5rem;
+            box-shadow:0 30px 80px rgba(0,0,0,0.1); border:1px solid var(--border);
+            max-width:1080px; margin:0 auto;
+        }
+
+        .ladder-layout { display:grid; grid-template-columns:1fr 1.4fr; gap:3rem; }
+        @media(max-width:900px){ .ladder-layout{grid-template-columns:1fr;} }
+
+        .rung-list { display:flex; flex-direction:column; gap:1.25rem; }
+        .rung {
+            border:2px solid var(--border); border-radius:18px; padding:1.25rem 1.5rem;
+            transition:0.3s; position:relative; overflow:hidden;
+        }
+        .rung:hover { border-color:var(--primary); box-shadow:0 8px 25px rgba(37,99,235,0.08); }
+        .rung::before { content:''; position:absolute; top:0; left:0; width:5px; height:100%; }
+        .rung-1::before { background:#f97316; }
+        .rung-3::before { background:#2563eb; }
+        .rung-5::before { background:#059669; }
+
+        .rung-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+        .rung-label { font-weight:700; font-size:1rem; color:var(--secondary); display:flex; align-items:center; gap:0.5rem; }
+        .rung-pct { font-size:1.5rem; font-weight:800; font-family:'Outfit'; }
+
+        .rung-slider { width:100%; margin:0.5rem 0; }
+        .rung-details { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:0.75rem; }
+        .rung-stat { background:#f8fafc; padding:0.75rem; border-radius:10px; text-align:center; }
+        .rung-stat .rl { font-size:0.7rem; text-transform:uppercase; color:var(--text-muted); }
+        .rung-stat .rv { font-weight:700; font-size:0.95rem; margin-top:2px; }
+
+        .total-summary {
+            background:linear-gradient(135deg,#fFF7ed,#ffedd5);
+            border:1px solid #fed7aa; border-radius:18px; padding:1.5rem;
+        }
+        .ts-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.05); font-size:0.9rem; }
+        .ts-row:last-child { border-bottom:none; }
+        .ts-label { color:var(--text-muted); }
+        .ts-val { font-weight:700; }
+
+        .ladder-viz { margin-top:2rem; }
+        .ladder-bar { display:flex; height:50px; border-radius:12px; overflow:hidden; margin-bottom:0.5rem; }
+        .ladder-segment { display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700; color:white; transition:width 0.6s ease; overflow:hidden; }
+        .seg-1 { background:#f97316; }
+        .seg-3 { background:#2563eb; }
+        .seg-5 { background:#059669; }
+
+        .tip-box {
+            background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px;
+            padding:1rem 1.25rem; margin-top:1.5rem; font-size:0.88rem; color:#1e40af;
+            display:flex; gap:0.5rem; align-items:flex-start;
+        }
+
+        .chart-area { height:220px; margin-top:1.5rem; }
+    </style>
+</head>
+<body class="lang-en">
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo" style="text-decoration:none;">
+                <i data-lucide="trending-up" style="color:var(--primary)"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="ladder-hero">
+            <div class="container" style="position:relative;z-index:1;">
+                <div style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(251,146,60,0.2);border:1px solid rgba(251,146,60,0.4);padding:6px 16px;border-radius:99px;margin-bottom:1.5rem;font-size:0.85rem;font-weight:600;color:#fdba74;">
+                    <i data-lucide="layers" style="width:14px;height:14px;"></i> FDR Strategy Tool
+                </div>
+                <h1>FDR <span>Ladder</span> Strategy</h1>
+                <p>Split your deposit across 1, 3, and 5-year FDRs to stay liquid while maximizing returns. A proven strategy for smart investors.</p>
+            </div>
+        </section>
+
+        <section class="container ladder-container">
+            <div class="ladder-card">
+                <div class="ladder-layout">
+                    <!-- Left inputs -->
+                    <div>
+                        <h3 style="margin-bottom:0.5rem;color:var(--secondary);">Configure Your Ladder</h3>
+                        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:2rem;">Drag sliders to allocate your total deposit. The percentages must sum to 100%.</p>
+
+                        <div class="input-group-wrap" style="margin-bottom:2rem;">
+                            <label style="font-weight:700;font-size:0.9rem;color:var(--secondary);display:block;margin-bottom:8px;">Total Deposit Amount</label>
+                            <div style="position:relative;">
+                                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--text-muted);">৳</span>
+                                <input type="number" id="total-deposit" value="1000000" min="50000"
+                                    style="width:100%;padding:12px 14px 12px 30px;border-radius:12px;border:1.5px solid var(--border);font-size:1.1rem;font-weight:700;font-family:inherit;"
+                                    oninput="recalculate()">
+                            </div>
+                        </div>
+
+                        <div class="rung-list">
+                            <div class="rung rung-1">
+                                <div class="rung-header">
+                                    <div class="rung-label">
+                                        <i data-lucide="zap" style="width:18px;color:#f97316;"></i> 1-Year Rung
+                                    </div>
+                                    <div class="rung-pct" id="pct-1" style="color:#f97316;">33%</div>
+                                </div>
+                                <input type="range" class="rung-slider" id="sl-1" min="0" max="100" step="5" value="33">
+                                <div class="rung-details">
+                                    <div class="rung-stat"><div class="rl">Allocated</div><div class="rv" id="amt-1">৳0</div></div>
+                                    <div class="rung-stat"><div class="rl">Rate</div><div class="rv" style="color:#f97316;" id="rate-1">9.25%</div></div>
+                                    <div class="rung-stat"><div class="rl">Maturity</div><div class="rv" id="mat-1">৳0</div></div>
+                                    <div class="rung-stat"><div class="rl">Interest</div><div class="rv" id="int-1" style="color:#10b981;">৳0</div></div>
+                                </div>
+                            </div>
+
+                            <div class="rung rung-3">
+                                <div class="rung-header">
+                                    <div class="rung-label">
+                                        <i data-lucide="trending-up" style="width:18px;color:#2563eb;"></i> 3-Year Rung
+                                    </div>
+                                    <div class="rung-pct" id="pct-3" style="color:#2563eb;">34%</div>
+                                </div>
+                                <input type="range" class="rung-slider" id="sl-3" min="0" max="100" step="5" value="34">
+                                <div class="rung-details">
+                                    <div class="rung-stat"><div class="rl">Allocated</div><div class="rv" id="amt-3">৳0</div></div>
+                                    <div class="rung-stat"><div class="rl">Rate</div><div class="rv" style="color:#2563eb;" id="rate-3">9.50%</div></div>
+                                    <div class="rung-stat"><div class="rl">Maturity</div><div class="rv" id="mat-3">৳0</div></div>
+                                    <div class="rung-stat"><div class="rl">Interest</div><div class="rv" id="int-3" style="color:#10b981;">৳0</div></div>
+                                </div>
+                            </div>
+
+                            <div class="rung rung-5">
+                                <div class="rung-header">
+                                    <div class="rung-label">
+                                        <i data-lucide="shield-check" style="width:18px;color:#059669;"></i> 5-Year Rung
+                                    </div>
+                                    <div class="rung-pct" id="pct-5" style="color:#059669;">33%</div>
+                                </div>
+                                <input type="range" class="rung-slider" id="sl-5" min="0" max="100" step="5" value="33">
+                                <div class="rung-details">
+                                    <div class="rung-stat"><div class="rl">Allocated</div><div class="rv" id="amt-5">৳0</div></div>
+                                    <div class="rung-stat"><div class="rl">Rate</div><div class="rv" style="color:#059669;" id="rate-5">9.75%</div></div>
+                                    <div class="rung-stat"><div class="rl">Maturity</div><div class="rv" id="mat-5">৳0</div></div>
+                                    <div class="rung-stat"><div class="rl">Interest</div><div class="rv" id="int-5" style="color:#10b981;">৳0</div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="allocation-warning" style="display:none;margin-top:1rem;padding:12px;background:#fef2f2;border-radius:10px;border:1px solid #fee2e2;font-size:0.85rem;color:#b91c1c;font-weight:600;">
+                            ⚠️ Allocation must sum to 100%. Currently: <span id="warn-sum">0</span>%
+                        </div>
+                    </div>
+
+                    <!-- Right results -->
+                    <div>
+                        <h3 style="margin-bottom:1.5rem;color:var(--secondary);">Strategy Summary</h3>
+
+                        <!-- Allocation Bar -->
+                        <div style="margin-bottom:1.5rem;">
+                            <div style="font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.5rem;">ALLOCATION SPLIT</div>
+                            <div class="ladder-bar">
+                                <div class="ladder-segment seg-1" id="bar-1" style="width:33%;">1Y 33%</div>
+                                <div class="ladder-segment seg-3" id="bar-3" style="width:34%;">3Y 34%</div>
+                                <div class="ladder-segment seg-5" id="bar-5" style="width:33%;">5Y 33%</div>
+                            </div>
+                            <div style="display:flex;gap:1rem;font-size:0.75rem;font-weight:600;margin-top:6px;">
+                                <span style="color:#f97316;">● 1-Year</span>
+                                <span style="color:#2563eb;">● 3-Year</span>
+                                <span style="color:#059669;">● 5-Year</span>
+                            </div>
+                        </div>
+
+                        <!-- Total Summary -->
+                        <div class="total-summary">
+                            <div style="font-weight:700;font-size:0.8rem;text-transform:uppercase;color:#9a3412;margin-bottom:1rem;letter-spacing:1px;">Combined Returns</div>
+                            <div class="ts-row"><span class="ts-label">Total Invested</span><span class="ts-val" id="ts-invested">৳0</span></div>
+                            <div class="ts-row"><span class="ts-label">Blended Rate (Weighted)</span><span class="ts-val" style="color:var(--primary);" id="ts-rate">0%</span></div>
+                            <div class="ts-row"><span class="ts-label">1st Maturity Available</span><span class="ts-val" style="color:#f97316;" id="ts-first">Year 1</span></div>
+                            <div class="ts-row"><span class="ts-label">Total Interest Earned</span><span class="ts-val" style="color:#10b981;" id="ts-interest">৳0</span></div>
+                            <div class="ts-row" style="padding-top:1rem;border-top:2px solid rgba(0,0,0,0.08);">
+                                <span style="font-weight:700;font-size:0.95rem;">vs. All in 1-Year FDR</span>
+                                <span class="ts-val" style="color:#059669;" id="ts-vs">+৳0 more</span>
+                            </div>
+                        </div>
+
+                        <div class="tip-box">
+                            <i data-lucide="lightbulb" style="width:18px;flex-shrink:0;color:#1d4ed8;margin-top:2px;"></i>
+                            <div><strong>Pro Tip:</strong> With a ladder, 1/3 of your funds matures every year, giving you regular liquidity without sacrificing the higher returns from the 5-year rung. Reinvest each matured rung into a new 5-year FDR to maintain the ladder perpetually.</div>
+                        </div>
+
+                        <div class="chart-area"><canvas id="ladderChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo"><i data-lucide="trending-up"></i><span>Finance <span>BD</span></span></div>
+                <p>Strategy tools for smarter Bangladesh banking. Rates are market estimates.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Tools</h4>
+                <a href="index.html">FDR Calculator</a>
+                <a href="dps.html">DPS Calculator</a>
+                <a href="savings-goal.html">Savings Goal</a>
+            </div>
+        </div>
+        <div class="container copyright"><p>&copy; 2026 Finance BD.</p></div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+        const RATES = { 1: 9.25, 3: 9.50, 5: 9.75 };
+        let ladderChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.querySelectorAll('.rung-slider').forEach(sl => sl.addEventListener('input', recalculate));
+            recalculate();
+        });
+
+        function fmt(n) { return '৳' + Math.round(n).toLocaleString('en-IN'); }
+
+        function calcFDR(amount, years, rate) {
+            const interest = amount * (rate / 100) * years;
+            return { maturity: amount + interest, interest };
+        }
+
+        function recalculate() {
+            const total = parseFloat(document.getElementById('total-deposit').value) || 0;
+            const p1 = parseInt(document.getElementById('sl-1').value);
+            const p3 = parseInt(document.getElementById('sl-3').value);
+            const p5 = parseInt(document.getElementById('sl-5').value);
+            const psum = p1 + p3 + p5;
+
+            document.getElementById('pct-1').textContent = p1 + '%';
+            document.getElementById('pct-3').textContent = p3 + '%';
+            document.getElementById('pct-5').textContent = p5 + '%';
+
+            const warn = document.getElementById('allocation-warning');
+            if (psum !== 100) {
+                warn.style.display = 'block';
+                document.getElementById('warn-sum').textContent = psum;
+            } else {
+                warn.style.display = 'none';
+            }
+
+            // Normalize if needed
+            const scale = psum > 0 ? 100 / psum : 1;
+            const a1 = total * p1 / 100;
+            const a3 = total * p3 / 100;
+            const a5 = total * p5 / 100;
+
+            const r1 = calcFDR(a1, 1, RATES[1]);
+            const r3 = calcFDR(a3, 3, RATES[3]);
+            const r5 = calcFDR(a5, 5, RATES[5]);
+
+            ['1','3','5'].forEach(yr => {
+                const a = yr === '1' ? a1 : yr === '3' ? a3 : a5;
+                const r = yr === '1' ? r1 : yr === '3' ? r3 : r5;
+                document.getElementById(`amt-${yr}`).textContent = fmt(a);
+                document.getElementById(`rate-${yr}`).textContent = RATES[parseInt(yr)] + '%';
+                document.getElementById(`mat-${yr}`).textContent = fmt(r.maturity);
+                document.getElementById(`int-${yr}`).textContent = fmt(r.interest);
+            });
+
+            // Bars
+            ['1','3','5'].forEach(yr => {
+                const pct = yr === '1' ? p1 : yr === '3' ? p3 : p5;
+                const bar = document.getElementById(`bar-${yr}`);
+                bar.style.width = pct + '%';
+                bar.textContent = pct > 8 ? `${yr}Y ${pct}%` : '';
+            });
+
+            const totalInterest = r1.interest + r3.interest + r5.interest;
+            const allIn1 = calcFDR(total, 1, RATES[1]);
+
+            // Weighted blended rate
+            const blendedRate = total > 0 ?
+                (a1 * RATES[1] + a3 * RATES[3] + a5 * RATES[5]) / total : 0;
+            // Weighted avg years
+            const avgYears = total > 0 ? (a1*1 + a3*3 + a5*5) / total : 1;
+
+            document.getElementById('ts-invested').textContent = fmt(total);
+            document.getElementById('ts-rate').textContent = blendedRate.toFixed(2) + '%';
+            document.getElementById('ts-first').textContent = `Year 1 — ${fmt(r1.maturity)}`;
+            document.getElementById('ts-interest').textContent = fmt(totalInterest);
+            document.getElementById('ts-vs').textContent = `+${fmt(totalInterest - allIn1.interest)} more`;
+
+            renderChart(r1, r3, r5);
+        }
+
+        function renderChart(r1, r3, r5) {
+            const ctx = document.getElementById('ladderChart').getContext('2d');
+            if (ladderChart) ladderChart.destroy();
+            ladderChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['1-Year FDR', '3-Year FDR', '5-Year FDR'],
+                    datasets: [
+                        { label: 'Principal', data: [r1.maturity - r1.interest, r3.maturity - r3.interest, r5.maturity - r5.interest], backgroundColor: ['rgba(249,115,22,0.5)','rgba(37,99,235,0.5)','rgba(5,150,105,0.5)'], borderRadius: 6, borderSkipped:false },
+                        { label: 'Interest', data: [r1.interest, r3.interest, r5.interest], backgroundColor: ['#f97316','#2563eb','#059669'], borderRadius: 6, borderSkipped:false }
+                    ]
+                },
+                options: {
+                    responsive:true, maintainAspectRatio:false,
+                    plugins: { legend: { position:'top', labels:{usePointStyle:true, font:{size:11}} } },
+                    scales: {
+                        x: { stacked:true, grid:{display:false} },
+                        y: { stacked:true, ticks:{callback: v => '৳'+(v/100000).toFixed(0)+'L'}, grid:{color:'#f1f5f9'} }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Net Worth Tracker | Finance BD</title>
+    <meta name="description" content="Track your personal net worth. Add assets and liabilities to see your financial health at a glance.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .nw-hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            padding: 90px 0 130px; text-align: center; color: white; position: relative; overflow: hidden;
+        }
+        .nw-hero h1 { font-size: clamp(2rem,5vw,3.2rem); margin-bottom:1rem; }
+        .nw-hero h1 span { color: #a5b4fc; }
+        .nw-hero p { font-size:1.1rem; opacity:0.85; max-width:560px; margin:0 auto; }
+
+        .nw-container { margin-top:-70px; padding-bottom:80px; position:relative; z-index:10; }
+        .nw-wrap { max-width:1100px; margin:0 auto; }
+
+        /* Net Worth Hero Card */
+        .nw-summary {
+            background: white; border-radius:28px; padding:2rem;
+            box-shadow:0 30px 80px rgba(0,0,0,0.1); border:1px solid var(--border);
+            margin-bottom:2rem;
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap:1.5rem; text-align:center;
+        }
+        @media(max-width:700px){ .nw-summary{ grid-template-columns:1fr; } }
+        .nw-big { font-size:2.5rem; font-weight:800; font-family:'Outfit'; }
+        .nw-label { font-size:0.78rem; text-transform:uppercase; font-weight:700; letter-spacing:1px; color:var(--text-muted); margin-bottom:0.5rem; }
+        .nw-positive { color:#059669; }
+        .nw-negative { color:#ef4444; }
+        .nw-neutral { color:#6366f1; }
+
+        .nw-main { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-bottom:2rem; }
+        @media(max-width:900px){ .nw-main{ grid-template-columns:1fr; } }
+
+        .nw-section {
+            background: white; border-radius:24px; padding:1.75rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05); border:1px solid var(--border);
+        }
+        .nw-section-header {
+            display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;
+        }
+        .nw-section-title {
+            display:flex; align-items:center; gap:0.5rem; font-size:1.1rem; font-weight:700; color:var(--secondary);
+        }
+
+        .item-row {
+            display:flex; align-items:center; gap:0.75rem; padding:10px 0;
+            border-bottom:1px solid var(--border); animation: fadeUpElement 0.4s ease backwards;
+        }
+        .item-row .item-name { flex:1; font-weight:600; font-size:0.9rem; }
+        .item-cat { font-size:0.7rem; color:var(--text-muted); }
+        .item-val { font-weight:700; font-size:0.95rem; }
+        .item-del {
+            width:28px; height:28px; border-radius:8px; background:#fef2f2;
+            border:none; color:#ef4444; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+            transition:0.2s;
+        }
+        .item-del:hover { background:#ef4444; color:white; }
+
+        .add-item-form {
+            display:grid; grid-template-columns:1fr 1fr auto; gap:0.75rem; margin-top:1.25rem; align-items:end;
+        }
+        @media(max-width:480px){ .add-item-form{ grid-template-columns:1fr; } }
+        .add-input {
+            width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border);
+            font-size:0.9rem; font-family:inherit; transition:0.2s;
+        }
+        .add-input:focus { outline:none; border-color:var(--primary); }
+        .add-btn {
+            padding:10px 18px; border-radius:10px; border:none; cursor:pointer;
+            font-weight:700; font-size:0.85rem; white-space:nowrap; transition:0.2s;
+        }
+        .add-asset-btn { background:var(--primary); color:white; }
+        .add-asset-btn:hover { background:var(--primary-dark); }
+        .add-liab-btn { background:#ef4444; color:white; }
+        .add-liab-btn:hover { background:#dc2626; }
+
+        .chart-row { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+        @media(max-width:700px){ .chart-row{grid-template-columns:1fr;} }
+        .chart-box {
+            background:white; border-radius:24px; padding:1.75rem;
+            box-shadow:0 8px 30px rgba(0,0,0,0.05); border:1px solid var(--border);
+        }
+        .chart-box h4 { margin-bottom:1.5rem; color:var(--secondary); display:flex; align-items:center; gap:0.5rem; }
+        .chart-area { height:220px; }
+
+        .health-bar { height:20px; border-radius:99px; overflow:hidden; background:#e2e8f0; margin:1rem 0; display:flex; }
+        .health-asset { background:linear-gradient(90deg,#059669,#34d399); border-radius:99px 0 0 99px; transition:width 0.6s ease; }
+        .health-liab { background:linear-gradient(90deg,#f97316,#ef4444); border-radius:0 99px 99px 0; transition:width 0.6s ease; }
+
+        .advice-box {
+            background:linear-gradient(135deg,#f0f9ff,#e0f2fe); border:1px solid #bae6fd;
+            border-radius:16px; padding:1.25rem; margin-top:1.5rem;
+            font-size:0.9rem; color:#0369a1; display:flex; gap:0.75rem; align-items:flex-start;
+        }
+        .save-note { text-align:center; font-size:0.8rem; color:var(--text-muted); margin-top:0.75rem; }
+    </style>
+</head>
+<body class="lang-en">
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo" style="text-decoration:none;">
+                <i data-lucide="trending-up" style="color:var(--primary)"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="nw-hero">
+            <div class="container" style="position:relative;z-index:1;">
+                <div style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(165,180,252,0.2);border:1px solid rgba(165,180,252,0.4);padding:6px 16px;border-radius:99px;margin-bottom:1.5rem;font-size:0.85rem;font-weight:600;color:#a5b4fc;">
+                    <i data-lucide="bar-chart-2" style="width:14px;height:14px;"></i> Personal Finance Dashboard
+                </div>
+                <h1>Net Worth <span>Tracker</span></h1>
+                <p>Add your assets and liabilities. Get a clear picture of your financial health instantly — saved privately in your browser.</p>
+            </div>
+        </section>
+
+        <section class="container nw-container">
+            <div class="nw-wrap">
+                <!-- Summary -->
+                <div class="nw-summary">
+                    <div>
+                        <div class="nw-label">Total Assets</div>
+                        <div class="nw-big nw-positive" id="total-assets">৳0</div>
+                    </div>
+                    <div>
+                        <div class="nw-label">Total Liabilities</div>
+                        <div class="nw-big nw-negative" id="total-liabilities">৳0</div>
+                    </div>
+                    <div>
+                        <div class="nw-label">Net Worth</div>
+                        <div class="nw-big nw-neutral" id="net-worth-val">৳0</div>
+                    </div>
+                </div>
+
+                <!-- Health Bar -->
+                <div style="background:white;border-radius:20px;padding:1.5rem 2rem;box-shadow:0 8px 30px rgba(0,0,0,0.05);border:1px solid var(--border);margin-bottom:2rem;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.85rem;font-weight:600;">
+                        <span style="color:#059669;">Assets</span>
+                        <span id="health-label" style="color:var(--text-muted);">Financial Health Ratio</span>
+                        <span style="color:#ef4444;">Liabilities</span>
+                    </div>
+                    <div class="health-bar">
+                        <div class="health-asset" id="health-asset-bar" style="width:50%;"></div>
+                        <div class="health-liab" id="health-liab-bar" style="width:50%;"></div>
+                    </div>
+                    <div class="advice-box" id="advice-box">
+                        <i data-lucide="lightbulb" style="width:18px;flex-shrink:0;color:#0369a1;"></i>
+                        <span id="advice-text">Add your assets and liabilities above to see your financial health analysis.</span>
+                    </div>
+                </div>
+
+                <!-- Assets + Liabilities -->
+                <div class="nw-main">
+                    <!-- Assets -->
+                    <div class="nw-section">
+                        <div class="nw-section-header">
+                            <div class="nw-section-title">
+                                <i data-lucide="trending-up" style="color:#059669;width:20px;"></i> Assets
+                            </div>
+                            <div style="font-size:0.8rem;color:var(--text-muted);">Things you own</div>
+                        </div>
+                        <div id="asset-list"></div>
+                        <div class="add-item-form">
+                            <input class="add-input" id="asset-name" placeholder="e.g. FDR Deposit" type="text">
+                            <input class="add-input" id="asset-value" placeholder="Amount (BDT)" type="number" min="0">
+                            <button class="add-btn add-asset-btn" onclick="addItem('asset')">+ Add</button>
+                        </div>
+                        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-weight:700;color:var(--secondary);">Total Assets</span>
+                            <span class="nw-big" style="font-size:1.4rem;color:#059669;" id="asset-total">৳0</span>
+                        </div>
+                    </div>
+
+                    <!-- Liabilities -->
+                    <div class="nw-section">
+                        <div class="nw-section-header">
+                            <div class="nw-section-title">
+                                <i data-lucide="trending-down" style="color:#ef4444;width:20px;"></i> Liabilities
+                            </div>
+                            <div style="font-size:0.8rem;color:var(--text-muted);">Things you owe</div>
+                        </div>
+                        <div id="liability-list"></div>
+                        <div class="add-item-form">
+                            <input class="add-input" id="liab-name" placeholder="e.g. Home Loan" type="text">
+                            <input class="add-input" id="liab-value" placeholder="Amount (BDT)" type="number" min="0">
+                            <button class="add-btn add-liab-btn" onclick="addItem('liability')">+ Add</button>
+                        </div>
+                        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-weight:700;color:var(--secondary);">Total Liabilities</span>
+                            <span class="nw-big" style="font-size:1.4rem;color:#ef4444;" id="liab-total">৳0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="chart-row">
+                    <div class="chart-box">
+                        <h4><i data-lucide="pie-chart" style="color:var(--primary);width:18px;"></i> Asset Breakdown</h4>
+                        <div class="chart-area"><canvas id="assetChart"></canvas></div>
+                    </div>
+                    <div class="chart-box">
+                        <h4><i data-lucide="pie-chart" style="color:#ef4444;width:18px;"></i> Liability Breakdown</h4>
+                        <div class="chart-area"><canvas id="liabChart"></canvas></div>
+                    </div>
+                </div>
+
+                <p class="save-note">
+                    <i data-lucide="lock" style="width:12px;vertical-align:middle;"></i>
+                    All data is saved locally in your browser. Nothing is uploaded or shared.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo"><i data-lucide="trending-up"></i><span>Finance <span>BD</span></span></div>
+                <p>Private, browser-based financial tracking. No account, no cloud, no tracking.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Tools</h4>
+                <a href="index.html">FDR Calculator</a>
+                <a href="dps.html">DPS Calculator</a>
+                <a href="savings-goal.html">Savings Goal</a>
+                <a href="emi.html">EMI Tool</a>
+            </div>
+        </div>
+        <div class="container copyright"><p>&copy; 2026 Finance BD.</p></div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+        const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316','#84cc16'];
+        let assets = JSON.parse(localStorage.getItem('nw_assets') || '[]');
+        let liabilities = JSON.parse(localStorage.getItem('nw_liabilities') || '[]');
+        let assetChart = null, liabChart = null;
+
+        // Pre-populate with examples if empty
+        if (assets.length === 0 && liabilities.length === 0) {
+            assets = [
+                { name: 'FDR Deposit', value: 500000 },
+                { name: 'Savings Account', value: 150000 },
+                { name: 'DPS', value: 200000 },
+            ];
+            liabilities = [
+                { name: 'Car Loan', value: 300000 },
+            ];
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderAll();
+        });
+
+        function formatCurrency(n) { return '৳' + Math.round(n).toLocaleString('en-IN'); }
+
+        function addItem(type) {
+            const nameEl = document.getElementById(type === 'asset' ? 'asset-name' : 'liab-name');
+            const valEl = document.getElementById(type === 'asset' ? 'asset-value' : 'liab-value');
+            const name = nameEl.value.trim();
+            const value = parseFloat(valEl.value) || 0;
+            if (!name || value <= 0) { alert('Please enter a valid name and amount.'); return; }
+            if (type === 'asset') assets.push({ name, value });
+            else liabilities.push({ name, value });
+            nameEl.value = ''; valEl.value = '';
+            save(); renderAll();
+        }
+
+        function removeItem(type, index) {
+            if (type === 'asset') assets.splice(index, 1);
+            else liabilities.splice(index, 1);
+            save(); renderAll();
+        }
+
+        function save() {
+            localStorage.setItem('nw_assets', JSON.stringify(assets));
+            localStorage.setItem('nw_liabilities', JSON.stringify(liabilities));
+        }
+
+        function renderAll() {
+            const totalAssets = assets.reduce((a, x) => a + x.value, 0);
+            const totalLiab = liabilities.reduce((a, x) => a + x.value, 0);
+            const netWorth = totalAssets - totalLiab;
+
+            document.getElementById('total-assets').textContent = formatCurrency(totalAssets);
+            document.getElementById('total-liabilities').textContent = formatCurrency(totalLiab);
+            document.getElementById('net-worth-val').textContent = formatCurrency(netWorth);
+            document.getElementById('net-worth-val').className = 'nw-big ' + (netWorth >= 0 ? 'nw-positive' : 'nw-negative');
+            document.getElementById('asset-total').textContent = formatCurrency(totalAssets);
+            document.getElementById('liab-total').textContent = formatCurrency(totalLiab);
+
+            const total = totalAssets + totalLiab;
+            const assetPct = total > 0 ? (totalAssets / total * 100) : 50;
+            document.getElementById('health-asset-bar').style.width = assetPct + '%';
+            document.getElementById('health-liab-bar').style.width = (100 - assetPct) + '%';
+
+            const ratio = totalLiab > 0 ? totalAssets / totalLiab : Infinity;
+            let advice = '';
+            if (ratio === Infinity || ratio > 5) advice = '🟢 Excellent! Your assets far exceed liabilities. Consider investing surplus in FDR or DPS to grow further.';
+            else if (ratio >= 3) advice = '🟡 Healthy ratio. You have solid financial footing. Review liabilities regularly to maintain this balance.';
+            else if (ratio >= 1.5) advice = '🟠 Moderate risk. Consider paying off high-interest liabilities (like personal loans) before taking new ones.';
+            else advice = '🔴 High liability ratio. Focus on reducing debt aggressively. Avoid new credit. Explore income-boosting options.';
+            document.getElementById('advice-text').textContent = advice;
+
+            renderItemList('asset-list', assets, 'asset');
+            renderItemList('liability-list', liabilities, 'liability');
+            renderCharts(assets, liabilities);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderItemList(containerId, items, type) {
+            const el = document.getElementById(containerId);
+            el.innerHTML = '';
+            if (items.length === 0) {
+                el.innerHTML = `<p style="color:var(--text-muted);font-size:0.88rem;padding:1rem 0;text-align:center;">No ${type === 'asset' ? 'assets' : 'liabilities'} added yet.</p>`;
+                return;
+            }
+            items.forEach((item, i) => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+                row.style.animationDelay = `${i * 0.05}s`;
+                row.innerHTML = `
+                    <div style="width:10px;height:10px;border-radius:50%;background:${COLORS[i % COLORS.length]};flex-shrink:0;"></div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-val" style="color:${type==='asset'?'#059669':'#ef4444'};">${formatCurrency(item.value)}</div>
+                    <button class="item-del" onclick="removeItem('${type}', ${i})" title="Remove"><i data-lucide="x" style="width:12px;height:12px;"></i></button>
+                `;
+                el.appendChild(row);
+            });
+        }
+
+        function renderCharts(assetItems, liabItems) {
+            const makeChart = (id, items, existingChart) => {
+                const ctx = document.getElementById(id).getContext('2d');
+                if (existingChart) existingChart.destroy();
+                if (items.length === 0) return null;
+                return new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: items.map(i => i.name),
+                        datasets: [{ data: items.map(i => i.value), backgroundColor: items.map((_,idx) => COLORS[idx % COLORS.length]), borderWidth: 2, borderColor: 'white', hoverOffset: 15 }]
+                    },
+                    options: {
+                        cutout: '68%',
+                        plugins: { legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, font: { size: 11 } } } },
+                        animation: { animateScale: true, duration: 700 }
+                    }
+                });
+            };
+            assetChart = makeChart('assetChart', assetItems, assetChart);
+            liabChart = makeChart('liabChart', liabItems, liabChart);
+        }
+    </script>
+</body>
+</html>

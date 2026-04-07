@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disclaimer | Finance BD</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Scripts -->
+    <script src="data.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-header {
+            padding: 80px 0 60px;
+            text-align: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+        }
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .content-section {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 3rem;
+            border: 1px solid var(--border);
+            margin: -40px auto 40px;
+            max-width: 900px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 10;
+            color: var(--text-main);
+        }
+        .content-section h2 {
+            color: var(--secondary);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        .content-section h2:first-of-type {
+            margin-top: 0;
+        }
+        .content-section p, .content-section ul {
+            margin-bottom: 1.25rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body class="lang-en">
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo" style="text-decoration: none;">
+                <i data-lucide="trending-up" style="color: var(--primary)"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Legal Disclaimer</h1>
+                <p>Important information regarding the use of our tools and data.</p>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="content-section">
+                <h2>1. General Information Purpose Only</h2>
+                <p>The information provided by Finance BD on our website is for general informational purposes only. All information on the site is provided in good faith; however, we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, or completeness of any information on the site.</p>
+                
+                <h2>2. Not Financial Advice</h2>
+                <p>Finance BD does not provide professional financial, investment, legal, or tax advice. The tools, calculators, and comparisons (including FDR, EMI, and Budget tools) are for illustrative purposes and should not be relied upon as the sole basis for making financial decisions. You should consult with a certified financial advisor or directly with the banks before making any commitments.</p>
+
+                <h2>3. Rate Volatility</h2>
+                <p>Interest rates, fees, credit card limits, and eligibility criteria are dynamically set by the respective banks and Bangladesh Bank guidelines. The data presented on this website (such as the 2026 rates) is collected periodically and may not reflect real-time changes. Banks reserve the right to alter their offerings at any moment without prior notice.</p>
+
+                <h2>4. Affiliation Disclaimer</h2>
+                <p>Finance BD is an independent review and comparison platform. We are not officially partnered, affiliated, or sponsored by any of the specific banks or institutions listed on our portal unless explicitly stated otherwise.</p>
+
+                <h2>5. Limitation of Liability</h2>
+                <p>Under no circumstance shall Finance BD or its creators have any liability to you for any loss or damage of any kind incurred as a result of the use of the site or reliance on any information provided on the site. Your use of the site and your reliance on any information on the site is solely at your own risk.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                     <i data-lucide="trending-up"></i>
+                    <span>Finance <span>BD</span></span>
+                </div>
+                <p>Data-driven financial tools for Bangladeshi users. Rates and limits are based on standard 2026 bank policies.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Smart Tools</h4>
+                <a href="index.html">FDR Comparison</a>
+                <a href="cards.html">Card Eligibility</a>
+                <a href="personal-loan.html">Personal Loan</a>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <a href="terms.html">Terms of Use</a>
+                <a href="disclaimer.html">Disclaimer</a>
+            </div>
+        </div>
+        <div class="container copyright">
+            <p>&copy; 2026 Finance BD.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

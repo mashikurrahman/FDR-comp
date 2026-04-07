@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Eligibility | Finance BD</title>
+    <meta name="description" content="Check your credit card eligibility across major Bangladeshi banks instantly. Calculate your estimated limit and find the perfect card for your lifestyle.">
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .cards-hero {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .cards-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cards-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .check-container {
+            margin-top: -60px;
+        }
+
+        .checker-card {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .info-modules { grid-template-columns: 1fr !important; gap: 1.5rem !important; }
+        }
+
+        .eligibility-results {
+            margin-top: 50px;
+            display: none;
+        }
+
+        .eligibility-results.active {
+            display: block;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .card-offer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .offer-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .offer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+            border-color: var(--primary);
+        }
+
+        .limit-badge {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .card-tier-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .bank-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .feature-list i {
+            color: var(--accent);
+            width: 16px;
+            margin-top: 2px;
+        }
+
+        .not-eligible {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo" style="text-decoration: none;">
+                <i data-lucide="trending-up"></i>
+                <span>Finance <span>BD</span></span>
+            </a>
+
+            <div class="nav-links"></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="cards-hero">
+            <div class="container">
+                <h1>Credit Card <span>Eligibility</span></h1>
+                <p>Check which premium cards you qualify for and find your estimated credit limit.</p>
+            </div>
+        </section>
+
+        <section class="container check-container">
+            <div class="checker-card">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="monthly-income">Basic Monthly Income (BDT)</label>
+                        <div class="input-with-icon">
+                            <span class="currency-tag">৳</span>
+                            <input type="number" id="monthly-income" placeholder="e.g. 50,000">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="profession">Profession Type</label>
+                        <select id="profession" style="width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); font-family: inherit; font-size: 1rem; background: white;">
+                            <option value="private">Private Salaried Employee</option>
+                            <option value="govt">Government Salaried Employee</option>
+                            <option value="business">Self-Employed / Business</option>
+                            <option value="professional">Professional (Doctor/Engineer)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="age">Your Age (Years)</label>
+                        <input type="number" id="age" value="25" min="18" max="70" style="width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); font-family: inherit; font-size: 1rem;">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="existing-loan">Existing Monthly EMI (If any)</label>
+                        <div class="input-with-icon">
+                            <span class="currency-tag">৳</span>
+                            <input type="number" id="existing-loan" placeholder="Monthly debt" value="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="check-eligibility-btn" class="btn-submit">
+                    Identify Eligible Cards <i data-lucide="sparkles"></i>
+                </button>
+
+                <div class="info-modules" style="margin-top: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; border-top: 1px solid #eee; padding-top: 2rem;">
+                    <div class="doc-checklist">
+                        <h4 style="margin-bottom: 1rem; color: var(--secondary); display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="file-text" style="color: var(--primary)"></i> Document Checklist
+                        </h4>
+                        <ul class="feature-list" style="margin-top: 0;">
+                            <li><i data-lucide="check"></i> Copy of NID / Passport</li>
+                            <li><i data-lucide="check"></i> e-TIN Certificate (Latest)</li>
+                            <li><i data-lucide="check"></i> 6 Months Bank Statement</li>
+                            <li><i data-lucide="check"></i> Salary Cert. (Private/Govt)</li>
+                            <li><i data-lucide="check"></i> Trade License (For Business)</li>
+                        </ul>
+                    </div>
+                    <div class="application-tips">
+                        <h4 style="margin-bottom: 1rem; color: var(--secondary); display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="lightbulb" style="color: #fbbf24"></i> Pro App Tips
+                        </h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                            <strong>Govt Employees:</strong> Often eligible for higher limits (up to 50% DTI ratio) due to job security.<br>
+                            <strong>CIB Score:</strong> Ensure you have no defaults. One late payment can reject your application.<br>
+                            <strong>FDR Option:</strong> If rejected, ask for a "Secured Card" against your FDR to build credit.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="results-section" class="eligibility-results">
+                <div class="section-center-header">
+                    <h2 id="result-title">Eligible Cards for You</h2>
+                    <p id="result-subtitle">Calculated based on a 40% Debt-to-Income (DTI) ratio across major banks.</p>
+                </div>
+
+                <div id="card-list" class="card-offer-grid">
+                    <!-- Results will be injected by cards.js -->
+                </div>
+            </div>
+        </section>
+        <section class="container" style="padding: 100px 0 50px;">
+            <div style="background: white; border: 1px solid #eee; border-radius: 30px; padding: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.03);">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem;">
+                    <div style="background: var(--primary-light); color: var(--primary); padding: 12px; border-radius: 12px;">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+                    <div>
+                        <h2 style="margin: 0;">2026 BB Credit Card Circular</h2>
+                        <p style="margin: 5px 0 0; color: var(--text-muted); font-size: 0.95rem;">Mandatory guidelines for all scheduled banks in Bangladesh</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem;">
+                    <div class="guideline-point">
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <i data-lucide="percent" style="color: var(--primary); width: 22px; flex-shrink: 0; margin-top: 4px;"></i>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem; color: var(--secondary);">Interest Rate Ceiling</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">The maximum interest rate on credit card loans is capped at **25% per annum**. Banks are prohibited from charging above this limit for any card tier.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guideline-point">
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <i data-lucide="lock" style="color: var(--accent); width: 22px; flex-shrink: 0; margin-top: 4px;"></i>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem; color: var(--secondary);">Unsecured Limit Cap</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">Maximum unsecured credit limit for a single card is **Tk 2,000,000 (20 Lakh)**. Total industry-wide limit for any individual is capped at Tk 40 Lakh.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guideline-point">
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <i data-lucide="alert-triangle" style="color: #ef4444; width: 22px; flex-shrink: 0; margin-top: 4px;"></i>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem; color: var(--secondary);">Late Charge Restriction</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">Late payment fees can be imposed **only once** per billing cycle. Recurring or compounding late fees for the same bill are strictly disallowed.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guideline-point">
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <i data-lucide="hand-metal" style="color: #10b981; width: 22px; flex-shrink: 0; margin-top: 4px;"></i>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem; color: var(--secondary);">Cash Advance Policy</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">Cardholders may withdraw cash up to **50% of the total credit limit**. Note: Interest accrues immediately from the date of withdrawal.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guideline-point" style="grid-column: span 1;">
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <i data-lucide="file-signature" style="color: #6366f1; width: 22px; flex-shrink: 0; margin-top: 4px;"></i>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem; color: var(--secondary);">Mandatory Disclosure</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">Requirement of a signed **Undertaking/Declaration** from the borrower regarding all existing credit details across other banks before approval.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer" style="margin-top: 100px;">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i data-lucide="trending-up"></i>
+                    <span>Finance <span>BD</span></span>
+                </div>
+                <p>Data-driven financial tools for Bangladeshi users. Rates and limits are estimates based on standard bank policies.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Smart Tools</h4>
+                <a href="index.html">FDR Calculator</a>
+                <a href="cards.html">Card Eligibility</a>
+                <a href="#">Contact Support</a>
+            </div>
+        </div>
+        <div class="container copyright">
+            <p>&copy; 2026 Finance BD. Empowering your financial future.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="lead-modal.js"></script>
+    <script src="cards.js"></script>
+    <script>
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
+
+
+
+
